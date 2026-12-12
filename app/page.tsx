@@ -3,24 +3,8 @@ import Link from "next/link";
 import { getCatalogData, getTestimonials } from "@/lib/catalog";
 import { BrandLogo } from "./BrandLogo";
 import { HeroCarousel } from "./HeroCarousel";
-
-const benefits = [
-  {
-    icon: "↗",
-    title: "Made for everyday life",
-    text: "Thoughtful features and dependable performance for the moments that matter.",
-  },
-  {
-    icon: "✳",
-    title: "A personal touch",
-    text: "Real people, thoughtful advice, and help finding the right appliance.",
-  },
-  {
-    icon: "⌂",
-    title: "A home for every need",
-    text: "Explore washing machines, ovens, dishwashers, and more in one place.",
-  },
-];
+import { HomeCategoryBrowser } from "./HomeCategoryBrowser";
+import { SiteFooter } from "./SiteFooter";
 
 export default function Home() {
   return (
@@ -37,19 +21,19 @@ export default function Home() {
 
         <nav className="main-nav" aria-label="Main navigation">
           <Link href="/products">Products</Link>
-          <a href="#difference">Why us</a>
+          <a href="#categories">Categories</a>
           <a href="#inspiration">Our promise</a>
           <a href="/contact-us">Contact</a>
         </nav>
 
         <div className="header-actions">
-          <a className="login-link" href="/contact-us">Contact</a>
+          
           <a className="header-cta" href="/contact-us">Talk to us <span aria-hidden="true">↗</span></a>
           <details className="mobile-menu">
             <summary aria-label="Open navigation menu"><span></span><span></span></summary>
             <nav aria-label="Mobile navigation">
               <Link href="/products">Products</Link>
-              <a href="#difference">Why us</a>
+              <a href="#categories">Categories</a>
               <a href="#inspiration">Our promise</a>
               <a href="/contact-us">Contact</a>
             </nav>
@@ -69,7 +53,7 @@ export default function Home() {
           </p>
           <div className="hero-actions">
             <a className="button button-red" href="#products">Explore appliances <span aria-hidden="true">↗</span></a>
-            <a className="text-link light-link" href="#difference">Why shop with us <span aria-hidden="true">↓</span></a>
+            <a className="text-link light-link" href="#categories">Browse categories <span aria-hidden="true">↓</span></a>
           </div>
         </div>
         <div className="hero-caption">
@@ -79,25 +63,16 @@ export default function Home() {
         <div className="hero-index"><span>01</span><i></i><span>03</span></div>
       </section>
 
-      <section className="benefits" id="difference">
-        <div className="section-intro">
-          <p className="eyebrow">Good homes start with good choices</p>
-          <h2>More than appliances.<br /><em>A little more care.</em></h2>
-        </div>
-        <div className="benefit-list">
-          {benefits.map((benefit) => (
-            <article className="benefit" key={benefit.title}>
-              <span className="benefit-icon" aria-hidden="true">{benefit.icon}</span>
-              <div>
-                <h3>{benefit.title}</h3>
-                <p>{benefit.text}</p>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <Suspense fallback={<section className="products-section" id="products"><p>Loading products...</p></section>}>
+      <Suspense
+        fallback={
+          <>
+            <section className="category-showcase" id="categories" aria-label="Home appliance categories">
+              <HomeCategoryBrowser categories={[]} />
+            </section>
+            <section className="products-section" id="products"><p>Loading products...</p></section>
+          </>
+        }
+      >
         <HomeCatalogSection />
       </Suspense>
 
@@ -126,54 +101,57 @@ export default function Home() {
         <Link className="button button-light" href="/products">Browse appliances <span aria-hidden="true">↗</span></Link>
       </section>
 
-      <footer className="site-footer">
-        <Link className="brand footer-brand" href="/" aria-label="Beingstones home">
-          <BrandLogo />
-        </Link>
-        <p>Better appliances. Personal service.</p>
-        <span>Independent retailer; not affiliated with Bosch.</span>
-      </footer>
+      <SiteFooter
+        centerText="© beingstones | Proudly Serving Since 2012"
+      />
     </main>
   );
 }
 
 async function HomeCatalogSection() {
   const { categories } = await getCatalogData();
-  const products = categories.filter((category) => !category.parent_id).slice(0, 4);
+  const topLevelCategories = categories.filter((category) => !category.parent_id);
+  const products = topLevelCategories.slice(0, 4);
 
   return (
-    <section className="products-section" id="products">
-      <div className="section-heading">
-        <div>
-          <p className="eyebrow">Thoughtfully made, ready for your home</p>
-          <h2>Appliances for<br /><em>everyday living.</em></h2>
+    <>
+      <section className="category-showcase" id="categories" aria-label="Home appliance categories">
+        <HomeCategoryBrowser categories={categories} />
+      </section>
+
+      <section className="products-section" id="products">
+        <div className="section-heading">
+          <div>
+            <p className="eyebrow">Thoughtfully made, ready for your home</p>
+            <h2>Appliances for<br /><em>everyday living.</em></h2>
+          </div>
+          <Link className="text-link" href="/products">View all products <span aria-hidden="true">↗</span></Link>
         </div>
-        <Link className="text-link" href="/products">View all products <span aria-hidden="true">↗</span></Link>
-      </div>
-      <div className="product-grid">
-        {products.map((product, index) => (
-          <Link
-            className="product-card"
-            href={`/products#${product.id}`}
-            key={product.name}
-          >
-            <div
-              className="product-image"
-              role="img"
-              aria-label={product.name}
-              style={{ backgroundImage: `url("${product.image_url}")` }}
+        <div className="product-grid">
+          {products.map((product, index) => (
+            <Link
+              className="product-card"
+              href={`/products#${product.id}`}
+              key={product.name}
             >
-              <span className="product-number">{String(index + 1).padStart(2, "0")}</span>
-              <span className="product-arrow" aria-hidden="true">↗</span>
-            </div>
-            <div className="product-info">
-              <div><h3>{product.name}</h3><p>{product.description}</p></div>
-              <span aria-hidden="true">↗</span>
-            </div>
-          </Link>
-        ))}
-      </div>
-    </section>
+              <div
+                className="product-image"
+                role="img"
+                aria-label={product.name}
+                style={{ backgroundImage: `url("${product.image_url}")` }}
+              >
+                <span className="product-number">{String(index + 1).padStart(2, "0")}</span>
+                <span className="product-arrow" aria-hidden="true">↗</span>
+              </div>
+              <div className="product-info">
+                <div><h3>{product.name}</h3><p>{product.description}</p></div>
+                <span aria-hidden="true">↗</span>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section>
+    </>
   );
 }
 

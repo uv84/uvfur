@@ -1,5 +1,5 @@
 .contact-page {
-  --contact-soft: #f1f3f6;
+  --contact-soft: #dbe1bc;
 }
 
 .contact-page .topline {
@@ -9,7 +9,7 @@
   align-items: center;
   justify-content: space-between;
   background: var(--wood);
-  color: #fff;
+  color: #faedcd;
   font-size: 9px;
   letter-spacing: .12em;
   text-transform: uppercase;
@@ -47,7 +47,7 @@
   gap: 17px;
   padding: 15px 18px;
   background: var(--ink);
-  color: #fff;
+  color: #faedcd;
   font-size: 9px;
   letter-spacing: .08em;
   text-transform: uppercase;
@@ -56,7 +56,7 @@
 
 .contact-page .header-link:hover {
   background: var(--wood);
-  color: #fff;
+  color: #faedcd;
 }
 
 .contact-page .page-hero {
@@ -65,14 +65,14 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   overflow: hidden;
-  background: #f1f3f6;
+  background: #dbe1bc;
 }
 
 .contact-page .hero-art {
   min-height: 535px;
   position: relative;
   overflow: hidden;
-  background-color: #e8ebef;
+  background-color: #eef0dc;
   background-image: linear-gradient(0deg, rgba(34, 25, 16, .45), transparent 42%), url("https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1400&q=85");
   background-position: center;
   background-size: cover;
@@ -89,7 +89,7 @@
   right: 9%;
   bottom: 38px;
   left: 9%;
-  color: #fff;
+  color: #faedcd;
   font-family: Georgia, "Times New Roman", serif;
   font-size: 16px;
   font-style: italic;
@@ -227,7 +227,7 @@
 
 .contact-number {
   padding-top: 6px;
-  color: #8490a0;
+  color: #68705a;
   font-size: 8px;
   letter-spacing: .1em;
 }
@@ -238,7 +238,7 @@
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  border: 1px solid #dce2e9;
+  border: 1px solid #eef0dc;
   border-radius: 50%;
   color: var(--wood);
   font-size: 17px;
@@ -292,7 +292,7 @@
 
 .contact-page .card-arrow:hover {
   background: var(--wood);
-  color: #fff;
+  color: #faedcd;
 }
 
 .contact-page .location-section {
@@ -324,7 +324,7 @@
   align-items: flex-start;
   gap: 15px;
   padding-top: 20px;
-  border-top: 1px solid #e1e6ed;
+  border-top: 1px solid #eef0dc;
 }
 
 .contact-page .address-icon {
@@ -333,7 +333,7 @@
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  border: 1px solid #dce2e9;
+  border: 1px solid #eef0dc;
   border-radius: 50%;
   color: var(--wood);
   font-size: 17px;
@@ -346,7 +346,7 @@
 
 .contact-page .address-block address {
   max-width: 250px;
-  color: #586577;
+  color: #505642;
   font-size: 11px;
   font-style: normal;
   line-height: 1.7;
@@ -362,7 +362,7 @@
   justify-content: center;
   gap: 20px;
   background: var(--ink);
-  color: #fff;
+  color: #faedcd;
   font-size: 9px;
   font-weight: 700;
   letter-spacing: .08em;
@@ -414,7 +414,7 @@
   flex-shrink: 0;
   border-radius: 50%;
   background: var(--wood);
-  color: #fff;
+  color: #faedcd;
   font-size: 19px;
 }
 
@@ -439,9 +439,9 @@
 .contact-page .site-footer {
   min-height: 106px;
   padding: 25px 7%;
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) auto minmax(180px, 1fr);
   align-items: center;
-  justify-content: space-between;
   gap: 24px;
   background: var(--ink);
   color: var(--paper);
@@ -451,7 +451,7 @@
 .contact-page .site-footer > a:last-child {
   margin: 0;
   color: #c0c9d5;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .contact-page .site-footer > a:last-child {
@@ -461,7 +461,7 @@
 }
 
 .contact-page .site-footer > a:last-child:hover {
-  color: #fff;
+  color: #faedcd;
 }
 
 @media (max-width: 900px) {
@@ -652,41 +652,43 @@
 }
 
 .contact-page {
-  --contact-soft: #f1f3f6;
-  background: #f1f3f6;
+  --contact-soft: #dbe1bc;
+  background: #dbe1bc;
 }
 
 .contact-page .topline {
-  background: #1976e8;
+  background: #dbe1bc;
+  color: #34372b;
 }
 
 .contact-page .site-header {
-  background: #fff;
+  background: #faedcd;
 }
 
 .contact-page .main-nav a:hover,
 .contact-page .header-link:hover {
-  color: #1976e8;
+  color: #505642;
 }
 
 .contact-page .header-link,
 .contact-page .directions-button {
   border-radius: 6px;
-  background: #1976e8;
+  background: #dbe1bc;
+  color: #34372b;
 }
 
 .contact-page .header-link:hover,
 .contact-page .directions-button:hover {
-  background: #155fc0;
-  color: #fff;
+  background: #c5cc9f;
+  color: #34372b;
 }
 
 .contact-page .page-hero {
-  background: #fff;
+  background: #faedcd;
 }
 
 .contact-page .contact-section {
-  background: #f1f3f6;
+  background: #dbe1bc;
 }
 
 .contact-page .contact-grid {
@@ -695,45 +697,45 @@
 }
 
 .contact-page .contact-card {
-  border: 1px solid #e3e8ef;
+  border: 1px solid #eef0dc;
   border-radius: 9px;
-  background: #fff;
+  background: #faedcd;
 }
 
 .contact-page .contact-card:last-child {
-  border-right: 1px solid #e3e8ef;
+  border-right: 1px solid #eef0dc;
 }
 
 .contact-number {
-  color: #8490a0;
+  color: #68705a;
 }
 
 .contact-symbol,
 .contact-page .address-icon {
-  border-color: #c4dcfa;
-  color: #1976e8;
+  border-color: #c5cc9f;
+  color: #505642;
 }
 
 .contact-page .card-arrow {
-  border-color: #e1e6ed;
-  color: #1976e8;
+  border-color: #eef0dc;
+  color: #505642;
 }
 
 .contact-page .card-arrow:hover {
-  background: #1976e8;
-  color: #fff;
+  background: #dbe1bc;
+  color: #34372b;
 }
 
 .contact-page .location-section {
-  background: #f1f3f6;
+  background: #dbe1bc;
 }
 
 .contact-page .address-block {
-  border-color: #e1e6ed;
+  border-color: #eef0dc;
 }
 
 .contact-page .address-block address {
-  color: #586577;
+  color: #505642;
 }
 
 .contact-page .map-frame {
@@ -746,13 +748,62 @@
 }
 
 .contact-page .map-pin {
-  background: #1976e8;
+  background: #dbe1bc;
+  color: #34372b;
+}
+
+.contact-page h1 em,
+.contact-page h2 em,
+.contact-page .scroll-link span,
+.contact-page a.contact-value:hover {
+  color: #505642;
 }
 
 .contact-page .site-footer {
-  background: #273244;
+  background: #4a5039;
 }
 
 .contact-page .site-footer > a:last-child {
   color: #c0c9d5;
+}
+
+.contact-page {
+  --contact-soft: #fefae0;
+  background: #ffffff;
+  color: #292929;
+}
+
+.contact-page .topline,
+.contact-page .location-section,
+.contact-page .header-link,
+.contact-page .directions-button,
+.contact-page .map-pin,
+.contact-page .site-footer {
+  background: #fefae0;
+  color: #292929;
+}
+
+.contact-page .site-header,
+.contact-page .page-hero,
+.contact-page .contact-section,
+.contact-page .contact-card {
+  background: #ffffff;
+}
+
+.contact-page .header-link:hover,
+.contact-page .directions-button:hover,
+.contact-page .card-arrow:hover {
+  background: #f3edc9;
+  color: #292929;
+}
+
+.contact-page .contact-card,
+.contact-page .address-block,
+.contact-page .card-arrow {
+  border-color: #e8e4cf;
+}
+
+.contact-page .site-footer > p,
+.contact-page .site-footer > a:last-child {
+  color: #555555;
 }

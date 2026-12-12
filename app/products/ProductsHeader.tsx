@@ -10,7 +10,7 @@ export function ProductsHeader() {
 
       <nav className="main-nav" aria-label="Main navigation">
         <Link className="active" href="/products">Appliances</Link>
-        <Link href="/#difference">Why us</Link>
+        <Link href="/#categories">Categories</Link>
         <Link href="/#inspiration">Our promise</Link>
         <Link href="/contact-us">Contact</Link>
       </nav>
@@ -24,7 +24,7 @@ export function ProductsHeader() {
           <summary aria-label="Open navigation menu"><span></span><span></span></summary>
           <nav aria-label="Mobile navigation">
             <Link href="/products">Appliances</Link>
-            <Link href="/#difference">Why us</Link>
+            <Link href="/#categories">Categories</Link>
             <Link href="/#inspiration">Our promise</Link>
             <Link href="/contact-us">Contact</Link>
           </nav>

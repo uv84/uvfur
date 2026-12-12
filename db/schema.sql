@@ -32,10 +32,13 @@ CREATE INDEX IF NOT EXISTS products_category_id_idx ON products(category_id);
 CREATE TABLE IF NOT EXISTS price_requests (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   product_id uuid REFERENCES products(id) ON DELETE SET NULL,
+  category_id uuid REFERENCES categories(id) ON DELETE SET NULL,
   product_name text NOT NULL,
+  brand_name text NOT NULL DEFAULT '',
+  model_number text NOT NULL DEFAULT '',
   full_name text NOT NULL,
   phone text NOT NULL,
-  email text NOT NULL,
+  email text,
   created_at timestamptz NOT NULL DEFAULT now()
 );
 

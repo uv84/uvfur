@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getProductBySlug, getSiteBanner } from "@/lib/catalog";
 import { ProductPricing } from "../ProductPricing";
-import { BrandLogo } from "../../BrandLogo";
+import { SiteFooter } from "../../SiteFooter";
 import { ProductsHeader } from "../ProductsHeader";
 import "../products.css";
 
@@ -85,13 +85,10 @@ async function ProductDetailContent({
         </div>
       </section>
 
-      <footer className="site-footer">
-        <Link className="brand footer-brand" href="/" aria-label="Beingstones home">
-          <BrandLogo />
-        </Link>
-        <p>Better appliances. Personal service.</p>
-        <span>Independent retailer; not affiliated with Bosch.</span>
-      </footer>
+      <SiteFooter
+        centerText="Better appliances. Personal service."
+        rightText="Independent retailer; not affiliated with Bosch."
+      />
     </main>
   );
 }

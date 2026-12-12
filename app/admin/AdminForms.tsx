@@ -936,9 +936,21 @@ function AdminHomeDashboard({
                     </time>
                   </div>
                   <span className="admin-enquiry-product">{enquiry.product_name}</span>
+                  {enquiry.brand_name && (
+                    <span className="admin-enquiry-product">
+                      Brand: {enquiry.brand_name}
+                    </span>
+                  )}
+                  {enquiry.model_number && (
+                    <span className="admin-enquiry-product">
+                      Model No.: {enquiry.model_number}
+                    </span>
+                  )}
                   <div className="admin-enquiry-contact">
                     <a href={`tel:${enquiry.phone}`}>{enquiry.phone}</a>
-                    <a href={`mailto:${enquiry.email}`}>{enquiry.email}</a>
+                    {enquiry.email && (
+                      <a href={`mailto:${enquiry.email}`}>{enquiry.email}</a>
+                    )}
                   </div>
                 </li>
               ))}

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BrandLogo } from "../BrandLogo";
+import { SiteFooter } from "../SiteFooter";
 import "./contact-us.css";
 
 export const metadata: Metadata = {
@@ -162,13 +163,10 @@ export default function ContactPage() {
         </div>
       </section>
 
-      <footer className="site-footer">
-        <Link className="brand footer-brand" href="/" aria-label="Beingstones home">
-          <BrandLogo />
-        </Link>
-        <p>Better appliances. Personal service.</p>
-        <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
-      </footer>
+      <SiteFooter
+        centerText="Better appliances. Personal service."
+        backToTop
+      />
     </main>
   );
 }

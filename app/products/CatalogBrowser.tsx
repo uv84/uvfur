@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import type { Category, Product } from "@/lib/catalog";
 import { CategoryDrawer } from "./CategoryDrawer";
 import { ProductPricing } from "./ProductPricing";
@@ -18,17 +19,26 @@ export function CatalogBrowser({
   exploreTopics,
   festivalName,
   festiveOfferEnabled,
+  initialCategoryId,
 }: {
   categories: Category[];
   products: Product[];
   exploreTopics: ExploreTopic[];
   festivalName: string;
   festiveOfferEnabled: boolean;
+  initialCategoryId: string | null;
 }) {
-  const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
-  const [expandedCategoryIds, setExpandedCategoryIds] = useState<Set<string>>(
-    new Set(),
-  );
+  const router = useRouter();
+  const [selectedCategoryId, setSelectedCategoryId] =
+    useState<string | null>(initialCategoryId);
+  const [expandedCategoryIds, setExpandedCategoryIds] = useState<Set<string>>(() => {
+    const selectedCategory = categories.find(
+      (category) => category.id === initialCategoryId,
+    );
+    return selectedCategory?.parent_id
+      ? new Set([selectedCategory.parent_id])
+      : new Set<string>();
+  });
 
   const selectedCategory = categories.find(
     (category) => category.id === selectedCategoryId,
@@ -64,6 +74,7 @@ export function CatalogBrowser({
   function showAllProducts() {
     setSelectedCategoryId(null);
     setExpandedCategoryIds(new Set());
+    router.replace("/products");
   }
 
   return (

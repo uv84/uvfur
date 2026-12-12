@@ -1,10 +1,29 @@
 "use client";
 
-import { useActionState, useCallback, useEffect, useRef, useState } from "react";
+import {
+  useActionState,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { createPortal } from "react-dom";
 import { createPriceRequest, type PriceRequestState } from "./actions";
 
 const initialState: PriceRequestState = {};
+const subscribeToNoop = () => () => {};
+const getPortalTarget = () => document.body;
+const getServerPortalTarget = () => null;
+
+type PriceRequestDialogProps = {
+  onClose: () => void;
+  productName: string;
+} & (
+  | { productId: string; categoryId?: never; categoryName?: never }
+  | { categoryId: string; productId?: never; categoryName?: never }
+  | { categoryName: string; productId?: never; categoryId?: never }
+);
 
 export function PriceRequestButton({
   productId,
@@ -56,37 +75,41 @@ export function PriceRequestButton({
         )}
       </button>
 
-      {isOpen &&
-        typeof document !== "undefined" &&
-        createPortal(
-          <PriceRequestDialog
-            onClose={closeDialog}
-            productId={productId}
-            productName={productName}
-          />,
-          document.body,
-        )}
+      {isOpen && (
+        <PriceRequestDialog
+          onClose={closeDialog}
+          productId={productId}
+          productName={productName}
+        />
+      )}
     </>
   );
 }
 
-function PriceRequestDialog({
+export function PriceRequestDialog(props: PriceRequestDialogProps) {
+  const portalTarget = useSyncExternalStore(
+    subscribeToNoop,
+    getPortalTarget,
+    getServerPortalTarget,
+  );
+
+  if (!portalTarget) {
+    return null;
+  }
+
+  return createPortal(<PriceRequestDialogContent {...props} />, portalTarget);
+}
+
+function PriceRequestDialogContent({
   onClose,
   productId,
+  categoryId,
+  categoryName,
   productName,
-}: {
-  onClose: () => void;
-  productId: string;
-  productName: string;
-}) {
+}: PriceRequestDialogProps) {
   const [state, formAction, pending] = useActionState(createPriceRequest, initialState);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    if (state.whatsappUrl && !state.whatsappNotificationError) {
-      window.location.assign(state.whatsappUrl);
-    }
-  }, [state.whatsappUrl, state.whatsappNotificationError]);
+  const isCategoryRequest = productId === undefined;
 
   useEffect(() => {
     closeButtonRef.current?.focus();
@@ -157,37 +180,81 @@ function PriceRequestDialog({
           <>
             <p className="eyebrow">A better price, personally.</p>
             <h2 id="price-request-title">Let&apos;s talk about <em>your appliance.</em></h2>
-            <p className="price-modal-product">{productName}</p>
+            <p className="price-modal-product">
+              {isCategoryRequest ? (
+                <>
+                  <span className="price-modal-appliance-label">Appliance:</span>{" "}
+                  <strong className="price-modal-appliance-name">{productName}</strong>
+                </>
+              ) : (
+                productName
+              )}
+            </p>
             <form action={formAction} className="price-request-form">
-              <input name="productId" type="hidden" value={productId} />
+              {productId ? (
+                <input name="productId" type="hidden" value={productId} />
+              ) : categoryId ? (
+                <input name="categoryId" type="hidden" value={categoryId} />
+              ) : (
+                <input name="categoryName" type="hidden" value={categoryName} />
+              )}
+              {isCategoryRequest && (
+                <label>
+                  Brand name
+                  <input
+                    autoComplete="organization"
+                    maxLength={80}
+                    name="brandName"
+                    placeholder="e.g. Bosch"
+                    required
+                  />
+                </label>
+              )}
+              {isCategoryRequest && (
+                <label>
+                  Model No.
+                  <input
+                    autoComplete="off"
+                    maxLength={80}
+                    name="modelNumber"
+                    placeholder="e.g. Bosch KGN56XLEA"
+                  />
+                </label>
+              )}
               <label>
                 Full name
-                <input autoComplete="name" maxLength={120} name="fullName" required />
+                <input
+                  autoComplete="name"
+                  maxLength={120}
+                  name="fullName"
+                  placeholder="e.g. Rahul Sharma"
+                  required
+                />
               </label>
               <label>
-                Phone number
+                Mobile number
                 <input
                   autoComplete="tel"
                   maxLength={20}
                   name="phone"
-                  placeholder="+91 98765 43210"
+                  placeholder="e.g. +91 98765 43210"
                   required
                   type="tel"
                 />
               </label>
               <label>
-                Email address
+                Email address (optional)
                 <input
                   autoComplete="email"
                   maxLength={254}
                   name="email"
-                  required
+                  placeholder="you@example.com"
                   type="email"
                 />
               </label>
               {state.error && <p className="price-request-error" role="alert">{state.error}</p>}
               <button className="price-request-submit" disabled={pending} type="submit">
-                {pending ? "Saving your request…" : "Continue to WhatsApp"}
+                {pending ? "Saving your request…" : "Ask for a better price"}
                 {!pending && <span aria-hidden="true">↗</span>}
               </button>
               <p className="price-request-privacy">

@@ -55,9 +55,11 @@ export type AdminOverview = {
   recentEnquiries: {
     id: string;
     product_name: string;
+    brand_name: string;
+    model_number: string;
     full_name: string;
     phone: string;
-    email: string;
+    email: string | null;
     created_at: string;
   }[];
 };
@@ -248,6 +250,8 @@ export async function getAdminOverview(): Promise<AdminOverview> {
       SELECT
         id::text,
         product_name,
+        brand_name,
+        model_number,
         full_name,
         phone,
         email,
@@ -273,9 +277,11 @@ export async function getAdminOverview(): Promise<AdminOverview> {
     recentEnquiries: enquiryRows.map((row) => ({
       id: String(row.id),
       product_name: String(row.product_name),
+      brand_name: String(row.brand_name),
+      model_number: String(row.model_number),
       full_name: String(row.full_name),
       phone: String(row.phone),
-      email: String(row.email),
+      email: row.email === null ? null : String(row.email),
       created_at: String(row.created_at),
     })),
   };

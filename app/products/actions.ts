@@ -22,12 +22,16 @@ function formText(formData: FormData, key: string) {
 async function notifyStoreOnWhatsApp({
   email,
   fullName,
+  brandName,
+  modelNumber,
   phone,
   productName,
   recipient,
 }: {
   email: string;
   fullName: string;
+  brandName: string;
+  modelNumber: string;
   phone: string;
   productName: string;
   recipient: string;
@@ -75,7 +79,16 @@ async function notifyStoreOnWhatsApp({
             components: [
               {
                 type: "body",
-                parameters: [productName, fullName, phone, email].map((text) => ({
+                parameters: [
+                  [
+                    productName,
+                    ...(brandName ? [`Brand: ${brandName}`] : []),
+                    ...(modelNumber ? [`Model No.: ${modelNumber}`] : []),
+                  ].join(" | "),
+                  fullName,
+                  phone,
+                  email || "Not provided",
+                ].map((text) => ({
                   type: "text",
                   text,
                 })),
@@ -107,13 +120,33 @@ export async function createPriceRequest(
   formData: FormData,
 ): Promise<PriceRequestState> {
   const productId = formText(formData, "productId");
+  const categoryId = formText(formData, "categoryId");
+  const categoryName = formText(formData, "categoryName");
+  const brandName = formText(formData, "brandName");
+  const modelNumber = formText(formData, "modelNumber");
   const fullName = formText(formData, "fullName");
   const phone = formText(formData, "phone");
   const email = formText(formData, "email").toLowerCase();
   const phoneDigits = phone.replace(/\D/g, "");
 
-  if (!UUID_PATTERN.test(productId)) {
-    return { error: "Please choose a valid product and try again." };
+  const targetCount = [productId, categoryId, categoryName].filter(Boolean).length;
+  const isCategoryRequest = Boolean(categoryId || categoryName);
+  if (
+    targetCount !== 1 ||
+    (productId && !UUID_PATTERN.test(productId)) ||
+    (categoryId && !UUID_PATTERN.test(categoryId)) ||
+    categoryName.length > 120
+  ) {
+    return { error: "Please choose a valid appliance and try again." };
+  }
+  if (isCategoryRequest && !brandName) {
+    return { error: "Enter a brand name." };
+  }
+  if (brandName.length > 80) {
+    return { error: "Brand name must be 80 characters or fewer." };
+  }
+  if (modelNumber.length > 80) {
+    return { error: "Model number must be 80 characters or fewer." };
   }
   if (fullName.length < 2 || fullName.length > 120) {
     return { error: "Enter your name (2 to 120 characters)." };
@@ -121,7 +154,7 @@ export async function createPriceRequest(
   if (!PHONE_PATTERN.test(phone) || phoneDigits.length < 7 || phoneDigits.length > 15) {
     return { error: "Enter a valid phone number, including your country code." };
   }
-  if (email.length > 254 || !EMAIL_PATTERN.test(email)) {
+  if (email && (email.length > 254 || !EMAIL_PATTERN.test(email))) {
     return { error: "Enter a valid email address." };
   }
 
@@ -130,19 +163,46 @@ export async function createPriceRequest(
     return { error: "Price requests are unavailable until the database is configured." };
   }
 
-  let inserted;
+  let inserted: Record<string, unknown>[];
   try {
     const sql = neon(databaseUrl);
-    inserted = await sql`
-      INSERT INTO price_requests (product_id, product_name, full_name, phone, email)
-      SELECT id, name, ${fullName}, ${phone}, ${email}
-      FROM products
-      WHERE id = ${productId}::uuid AND is_active = true
-      RETURNING product_name
-    `;
+    inserted = categoryId
+      ? await sql`
+          INSERT INTO price_requests (
+            category_id, product_name, brand_name, model_number, full_name, phone, email
+          )
+          SELECT id, name, ${brandName}, ${modelNumber}, ${fullName}, ${phone}, NULLIF(${email}, '')
+          FROM categories
+          WHERE id = ${categoryId}::uuid
+          RETURNING product_name
+        `
+      : categoryName
+        ? await sql`
+            INSERT INTO price_requests (
+              category_id, product_name, brand_name, model_number, full_name, phone, email
+            )
+            VALUES (
+              NULL, ${categoryName}, ${brandName}, ${modelNumber}, ${fullName}, ${phone}, NULLIF(${email}, '')
+            )
+            RETURNING product_name
+          `
+        : await sql`
+          INSERT INTO price_requests (
+            product_id, product_name, brand_name, model_number, full_name, phone, email
+          )
+          SELECT id, name, '', ${modelNumber}, ${fullName}, ${phone}, NULLIF(${email}, '')
+          FROM products
+          WHERE id = ${productId}::uuid AND is_active = true
+          RETURNING product_name
+        `;
   } catch (error) {
     if (error instanceof NeonDbError && error.code === "42P01") {
       return { error: "Price requests are not set up yet. Please contact us directly." };
+    }
+    if (error instanceof NeonDbError && error.code === "42703") {
+      return {
+        error: "Price requests are not fully set up in the database. Please contact us directly.",
+      };
     }
     throw error;
   }
@@ -168,15 +228,19 @@ export async function createPriceRequest(
   const message = [
     "Hello, I would like a better price for:",
     `Product: ${String(inserted[0].product_name)}`,
+    ...(brandName ? [`Brand: ${brandName}`] : []),
+    ...(modelNumber ? [`Model No.: ${modelNumber}`] : []),
     `Name: ${fullName}`,
     `Phone: ${phone}`,
-    `Email: ${email}`,
+    ...(email ? [`Email: ${email}`] : []),
   ].join("\n");
   const query = new URLSearchParams({ text: message });
   const whatsappUrl = `https://wa.me/${whatsappNumber}?${query.toString()}`;
   const notificationResult = await notifyStoreOnWhatsApp({
     email,
     fullName,
+    brandName,
+    modelNumber,
     phone,
     productName: String(inserted[0].product_name),
     recipient: whatsappNumber,
@@ -191,11 +255,17 @@ export async function createPriceRequest(
     };
   }
 
+  if (notificationResult === "sent") {
+    return {
+      message:
+        "Your request is saved. We notified our team on WhatsApp automatically.",
+    };
+  }
+
   return {
-    message:
-      notificationResult === "sent"
-        ? "Your request is saved. We notified our team, and WhatsApp is opening so you can also send your message."
-        : "Your request is saved. Opening WhatsApp so you can send it to our team…",
+    message: "Your request is saved. Automatic WhatsApp delivery is not configured.",
+    whatsappNotificationError:
+      "Continue to WhatsApp to send your request manually.",
     whatsappUrl,
   };
 }

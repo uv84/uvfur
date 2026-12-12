@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getCatalogData, getSiteBanner } from "@/lib/catalog";
-import { BrandLogo } from "../BrandLogo";
+import { SiteFooter } from "../SiteFooter";
 import { CatalogBrowser } from "./CatalogBrowser";
 import { ProductsHeader } from "./ProductsHeader";
 import "./products.css";
@@ -36,19 +36,36 @@ const exploreTopics = [
   },
 ];
 
-export default function ProductsPage() {
+type ProductSearchParams = Promise<{
+  [key: string]: string | string[] | undefined;
+}>;
+
+export default function ProductsPage({
+  searchParams,
+}: {
+  searchParams: ProductSearchParams;
+}) {
   return (
     <Suspense fallback={<main className="products-page"><p className="catalog-loading">Loading catalog...</p></main>}>
-      <ProductsContent />
+      <ProductsContent searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function ProductsContent() {
+async function ProductsContent({
+  searchParams,
+}: {
+  searchParams: ProductSearchParams;
+}) {
+  const { category } = await searchParams;
   const [{ categories, products }, banner] = await Promise.all([
     getCatalogData(),
     getSiteBanner(),
   ]);
+  const selectedCategoryId =
+    typeof category === "string"
+      ? categories.find((item) => item.slug === category)?.id ?? null
+      : null;
 
   return (
     <main className="products-page">
@@ -86,6 +103,7 @@ async function ProductsContent() {
           categories={categories}
           festivalName={banner?.festival_name ?? ""}
           festiveOfferEnabled={banner?.is_festive_offer ?? false}
+          initialCategoryId={selectedCategoryId}
           products={products}
           exploreTopics={exploreTopics}
         />
@@ -119,13 +137,10 @@ async function ProductsContent() {
         </Link>
       </section>
 
-      <footer className="site-footer">
-        <Link className="brand footer-brand" href="/" aria-label="Beingstones home">
-          <BrandLogo />
-        </Link>
-        <p>Better appliances. Personal service.</p>
-        <span>Independent retailer; not affiliated with Bosch.</span>
-      </footer>
+      <SiteFooter
+        centerText="Better appliances. Personal service."
+        rightText="Independent retailer; not affiliated with Bosch."
+      />
     </main>
   );
 }

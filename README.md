@@ -19,9 +19,11 @@ npm run dev
 8. For an existing database, run `db/migrations/002_bosch_amazon_prices.sql` in the Neon SQL Editor. It remaps existing price values to the new Bosch/Amazon fields and sets dummy prices only on the seeded sample products.
 9. For an existing database, run `db/migrations/003_flipkart_prices.sql` in the Neon SQL Editor to add Flipkart prices and seed illustrative values for sample products.
 10. For an existing database, run `db/migrations/004_festive_offer.sql` in the Neon SQL Editor to add the festival name and festive-offer toggle to the banner.
-11. Set `CLOUDINARY_CLOUD_NAME` and `CLOUDINARY_UPLOAD_PRESET` in `.env.local` to enable image uploads in the admin. The preset must allow unsigned uploads.
-12. Restart the dev server and open `/products` to see the catalog or `/admin` to sign in and manage the catalog, homepage testimonials, and products-page banner. Save a festival name and enable its festive-offer label in the Banner tab to show it above product prices.
+11. For an existing database, run `db/migrations/005_category_price_requests.sql` in the Neon SQL Editor to add category and model-number fields to price requests.
+12. For an existing database, run `db/migrations/006_price_request_brand_name.sql` in the Neon SQL Editor to add the brand-name field to price requests.
+13. Set `CLOUDINARY_CLOUD_NAME` and `CLOUDINARY_UPLOAD_PRESET` in `.env.local` to enable image uploads in the admin. The preset must allow unsigned uploads.
+14. Restart the dev server and open `/products` to see the catalog or `/admin` to sign in and manage the catalog, homepage testimonials, and products-page banner. Save a festival name and enable its festive-offer label in the Banner tab to show it above product prices.
 
-When a customer submits a better-price request, their name, phone, email, and selected product are saved in `price_requests`. If the WhatsApp Cloud API settings are configured, the site also sends the store a template notification. The customer is still taken to the prefilled WhatsApp message and can send it directly to the store as before. If automatic delivery fails, the form shows a manual WhatsApp link instead.
+When a customer submits a better-price request, their name, phone, email, and selected product are saved in `price_requests`. If the WhatsApp Cloud API settings are configured, the site sends the store a template notification automatically and keeps the customer in the popup. If automatic delivery is unavailable or fails, the form shows a manual WhatsApp link as a fallback.
 
 Copy the variable names from `.env.example` if needed, but replace every placeholder and keep real tokens only in `.env.local`. Product, category, and banner images are uploaded to Cloudinary and stored as public HTTPS image URLs.
