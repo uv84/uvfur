@@ -777,9 +777,13 @@
 .contact-page .location-section,
 .contact-page .header-link,
 .contact-page .directions-button,
-.contact-page .map-pin,
-.contact-page .site-footer {
+.contact-page .map-pin {
   background: #fefae0;
+  color: #292929;
+}
+
+.contact-page .site-footer {
+  background: #ffffff;
   color: #292929;
 }
 

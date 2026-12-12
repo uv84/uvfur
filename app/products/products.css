@@ -1656,9 +1656,13 @@
 
 .products-page .announcement,
 .catalog-intro,
-.products-cta,
-.products-page .site-footer {
+.products-cta {
   background: #fefae0;
+  color: #292929;
+}
+
+.products-page .site-footer {
+  background: #ffffff;
   color: #292929;
 }
 
