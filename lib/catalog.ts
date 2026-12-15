@@ -34,6 +34,16 @@ export type Testimonial = {
   content: string;
 };
 
+export type GalleryImage = {
+  id: string;
+  image_url: string;
+  alt_text: string;
+  sort_order: number;
+};
+
+export type KitchenGalleryImage = GalleryImage;
+export type DesignGalleryImage = GalleryImage;
+
 export type SiteBanner = {
   image_url: string;
   is_active: boolean;
@@ -190,6 +200,40 @@ export async function getTestimonials(): Promise<Testimonial[]> {
     customer_name: String(row.customer_name),
     customer_title: String(row.customer_title),
     content: String(row.content),
+  }));
+}
+
+export async function getKitchenGalleryImages(): Promise<KitchenGalleryImage[]> {
+  await connection();
+  const sql = getDatabase();
+  const rows = await runCatalogQuery(() => sql`
+    SELECT id::text, image_url, alt_text, sort_order
+    FROM kitchen_gallery_images
+    ORDER BY sort_order, created_at, id
+  `);
+
+  return rows.map((row) => ({
+    id: String(row.id),
+    image_url: String(row.image_url),
+    alt_text: String(row.alt_text),
+    sort_order: Number(row.sort_order),
+  }));
+}
+
+export async function getDesignGalleryImages(): Promise<DesignGalleryImage[]> {
+  await connection();
+  const sql = getDatabase();
+  const rows = await runCatalogQuery(() => sql`
+    SELECT id::text, image_url, alt_text, sort_order
+    FROM home_design_images
+    ORDER BY sort_order, created_at, id
+  `);
+
+  return rows.map((row) => ({
+    id: String(row.id),
+    image_url: String(row.image_url),
+    alt_text: String(row.alt_text),
+    sort_order: Number(row.sort_order),
   }));
 }
 

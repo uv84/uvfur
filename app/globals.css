@@ -397,6 +397,49 @@ h2 em {
   background: #faedcd;
 }
 
+.brand-showcase {
+  padding: clamp(34px, 5vw, 58px) 8.3%;
+  background: #faedcd;
+}
+
+.brand-showcase-inner {
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
+.brand-showcase h2 {
+  margin: 0 0 22px;
+  color: #34372b;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: clamp(20px, 2.4vw, 26px);
+  font-weight: 400;
+  text-align: center;
+}
+
+.brand-logo-grid {
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 12px;
+  list-style: none;
+}
+
+.brand-logo-grid li {
+  min-height: 68px;
+  padding: 10px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #e8e4cf;
+  border-radius: 6px;
+  background: #fff;
+  color: #34372b;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: clamp(13px, 1.4vw, 18px);
+  font-weight: 700;
+  text-align: center;
+}
+
 .section-intro h2,
 .section-heading h2,
 .story-copy h2,
@@ -570,6 +613,167 @@ h2 em {
   font-size: 14px;
 }
 
+.benefits-section {
+  padding: clamp(42px, 6vw, 82px) 5.5%;
+  background: #fff;
+}
+
+.benefits-panel {
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: clamp(25px, 4vw, 48px);
+  background: #f2efe9;
+}
+
+.benefits-heading {
+  margin-bottom: 24px;
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.benefits-heading h2 {
+  margin: 0 0 7px;
+  font-size: clamp(24px, 3vw, 36px);
+  font-weight: 500;
+  letter-spacing: -.045em;
+}
+
+.benefits-heading p,
+.benefit-card > p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.benefits-heading p {
+  margin: 0;
+}
+
+.benefits-kicker {
+  padding-bottom: 3px;
+  color: #555555;
+  font-size: 11px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.benefits-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.benefit-card {
+  min-height: 205px;
+  padding: 23px;
+  border: 1px solid rgba(41, 41, 41, .06);
+  border-radius: 17px;
+  background: #fff;
+}
+
+.benefit-card-heading {
+  margin-bottom: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.benefit-icon {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid #e8e4cf;
+  border-radius: 50%;
+  color: #505642;
+}
+
+.benefit-icon svg {
+  width: 22px;
+  height: 22px;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+}
+
+.benefit-label {
+  color: #68675f;
+  font-size: 10px;
+  letter-spacing: .07em;
+  text-align: right;
+  text-transform: uppercase;
+}
+
+.benefit-card h3 {
+  margin: 0 0 5px;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.benefit-card > p {
+  margin: 9px 0 0;
+}
+
+.benefit-card .benefit-subtitle {
+  margin-top: 0;
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.benefits-disclaimer {
+  margin: 15px 0 0;
+  color: #68675f;
+  font-size: 10px;
+}
+
+.kitchen-gallery-section {
+  padding: clamp(42px, 6vw, 76px) 5.5%;
+  background: #fcfafa;
+}
+
+.kitchen-gallery-inner {
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.kitchen-gallery-inner h2 {
+  margin: 0 0 30px;
+  color: #292929;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: clamp(20px, 2.4vw, 26px);
+  font-weight: 400;
+  text-align: center;
+}
+
+.kitchen-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px 28px;
+  align-items: start;
+}
+
+.kitchen-gallery-image {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background-color: #f1f0eb;
+  background-position: center;
+  background-size: cover;
+}
+
+.kitchen-gallery-empty {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+}
+
 .story-section {
   min-height: 540px;
   display: grid;
@@ -740,6 +944,10 @@ h2 em {
     gap: 20px;
   }
 
+  .brand-logo-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
   .main-nav,
   .login-link {
     display: none;
@@ -875,6 +1083,56 @@ h2 em {
     min-height: 31px;
     padding: 0 5%;
     font-size: 8px;
+  }
+
+  .benefits-section {
+    padding: 48px 5%;
+  }
+
+  .brand-showcase {
+    padding: 36px 5%;
+  }
+
+  .brand-logo-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .benefits-panel {
+    padding: 24px 18px;
+  }
+
+  .benefits-heading {
+    align-items: start;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .benefits-heading h2 {
+    font-size: 30px;
+  }
+
+  .benefits-kicker {
+    font-size: 9px;
+  }
+
+  .benefits-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .kitchen-gallery-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .kitchen-gallery-inner h2 {
+    margin-bottom: 22px;
+  }
+
+  .benefit-card {
+    min-height: 0;
+    padding: 20px;
   }
 
   .site-header {

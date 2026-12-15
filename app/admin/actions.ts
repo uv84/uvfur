@@ -428,6 +428,148 @@ export async function deleteTestimonial(testimonialId: string): Promise<ActionRe
   return { message: "Testimonial deleted." };
 }
 
+export async function saveKitchenGalleryImage(
+  _previousState: ActionResult,
+  formData: FormData,
+): Promise<ActionResult> {
+  await requireAdmin();
+
+  const id = formText(formData, "id");
+  const image = parseImageUrl(formData);
+  const altText = formText(formData, "altText");
+
+  if ("error" in image) {
+    return { error: image.error };
+  }
+
+  if (!altText || altText.length > 180) {
+    return { error: "Photo descriptions must be between 1 and 180 characters." };
+  }
+
+  if (id && !UUID_PATTERN.test(id)) {
+    return { error: "Invalid gallery image." };
+  }
+
+  const sql = getDatabase();
+
+  try {
+    if (id) {
+      await sql`
+        UPDATE kitchen_gallery_images
+        SET image_url = ${image.url},
+            alt_text = ${altText}
+        WHERE id = ${id}::uuid
+      `;
+    } else {
+      await sql`
+        INSERT INTO kitchen_gallery_images (image_url, alt_text, sort_order)
+        VALUES (
+          ${image.url},
+          ${altText},
+          COALESCE((SELECT MAX(sort_order) + 1 FROM kitchen_gallery_images), 0)
+        )
+      `;
+    }
+  } catch (error) {
+    return friendlyDbError(error);
+  }
+
+  revalidatePath("/");
+  revalidatePath("/admin");
+  return { message: id ? "Gallery image updated." : "Gallery image added." };
+}
+
+export async function deleteKitchenGalleryImage(imageId: string): Promise<ActionResult> {
+  await requireAdmin();
+
+  if (!UUID_PATTERN.test(imageId)) {
+    return { error: "Invalid gallery image." };
+  }
+
+  const sql = getDatabase();
+
+  try {
+    await sql`DELETE FROM kitchen_gallery_images WHERE id = ${imageId}::uuid`;
+  } catch (error) {
+    return friendlyDbError(error);
+  }
+
+  revalidatePath("/");
+  revalidatePath("/admin");
+  return { message: "Gallery image deleted." };
+}
+
+export async function saveDesignGalleryImage(
+  _previousState: ActionResult,
+  formData: FormData,
+): Promise<ActionResult> {
+  await requireAdmin();
+
+  const id = formText(formData, "id");
+  const image = parseImageUrl(formData);
+  const altText = formText(formData, "altText");
+
+  if ("error" in image) {
+    return { error: image.error };
+  }
+
+  if (!altText || altText.length > 180) {
+    return { error: "Photo descriptions must be between 1 and 180 characters." };
+  }
+
+  if (id && !UUID_PATTERN.test(id)) {
+    return { error: "Invalid design gallery image." };
+  }
+
+  const sql = getDatabase();
+
+  try {
+    if (id) {
+      await sql`
+        UPDATE home_design_images
+        SET image_url = ${image.url},
+            alt_text = ${altText}
+        WHERE id = ${id}::uuid
+      `;
+    } else {
+      await sql`
+        INSERT INTO home_design_images (image_url, alt_text, sort_order)
+        VALUES (
+          ${image.url},
+          ${altText},
+          COALESCE((SELECT MAX(sort_order) + 1 FROM home_design_images), 0)
+        )
+      `;
+    }
+  } catch (error) {
+    return friendlyDbError(error);
+  }
+
+  revalidatePath("/");
+  revalidatePath("/admin");
+  return { message: id ? "Design image updated." : "Design image added." };
+}
+
+export async function deleteDesignGalleryImage(imageId: string): Promise<ActionResult> {
+  await requireAdmin();
+
+  if (!UUID_PATTERN.test(imageId)) {
+    return { error: "Invalid design gallery image." };
+  }
+
+  const sql = getDatabase();
+
+  try {
+    await sql`DELETE FROM home_design_images WHERE id = ${imageId}::uuid`;
+  } catch (error) {
+    return friendlyDbError(error);
+  }
+
+  revalidatePath("/");
+  revalidatePath("/admin");
+  return { message: "Design image deleted." };
+}
+
 export async function saveBanner(
   _previousState: ActionResult,
   formData: FormData,

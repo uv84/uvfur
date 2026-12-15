@@ -6,6 +6,8 @@ import {
   CatalogUnavailableError,
   getAdminOverview,
   getCatalogData,
+  getDesignGalleryImages,
+  getKitchenGalleryImages,
   getSiteBanner,
   getTestimonials,
 } from "@/lib/catalog";
@@ -61,13 +63,17 @@ async function AdminContent() {
   let testimonials;
   let overview;
   let banner;
+  let galleryImages;
+  let designImages;
 
   try {
-    [catalogData, testimonials, overview, banner] = await Promise.all([
+    [catalogData, testimonials, overview, banner, galleryImages, designImages] = await Promise.all([
       getCatalogData(),
       getTestimonials(),
       getAdminOverview(),
       getSiteBanner(),
+      getKitchenGalleryImages(),
+      getDesignGalleryImages(),
     ]);
   } catch (error) {
     if (!(error instanceof CatalogUnavailableError)) {
@@ -99,6 +105,8 @@ async function AdminContent() {
         cloudinaryUploadPreset={process.env.CLOUDINARY_UPLOAD_PRESET}
         overview={overview}
         products={catalogData.products}
+        galleryImages={galleryImages}
+        designImages={designImages}
         testimonials={testimonials}
       />
     </section>

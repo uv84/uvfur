@@ -54,6 +54,30 @@ CREATE TABLE IF NOT EXISTS testimonials (
 
 CREATE INDEX IF NOT EXISTS testimonials_created_at_idx ON testimonials(created_at DESC);
 
+CREATE TABLE IF NOT EXISTS kitchen_gallery_images (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  image_url text NOT NULL,
+  alt_text text NOT NULL,
+  sort_order integer NOT NULL DEFAULT 0,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS kitchen_gallery_images_order_idx
+  ON kitchen_gallery_images(sort_order, created_at, id);
+
+CREATE TABLE IF NOT EXISTS home_design_images (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  image_url text NOT NULL,
+  alt_text text NOT NULL,
+  sort_order integer NOT NULL DEFAULT 0,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS home_design_images_order_idx
+  ON home_design_images(sort_order, created_at, id);
+
 CREATE TABLE IF NOT EXISTS site_banner (
   id smallint PRIMARY KEY CHECK (id = 1),
   image_url text NOT NULL,

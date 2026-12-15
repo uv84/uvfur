@@ -5,23 +5,35 @@ import Link from "next/link";
 import {
   deleteCategory,
   deleteProduct,
+  deleteKitchenGalleryImage,
+  deleteDesignGalleryImage,
   deleteTestimonial,
   loginAdmin,
   logoutAdmin,
   saveCategory,
   saveBanner,
+  saveKitchenGalleryImage,
+  saveDesignGalleryImage,
   saveProduct,
   saveTestimonial,
   toggleBanner,
   type ActionResult,
 } from "./actions";
-import type { AdminOverview, Category, Product, SiteBanner, Testimonial } from "@/lib/catalog";
+import type {
+  AdminOverview,
+  Category,
+  DesignGalleryImage,
+  KitchenGalleryImage,
+  Product,
+  SiteBanner,
+  Testimonial,
+} from "@/lib/catalog";
 
 const initialState: ActionResult = {};
 const NEW_ITEM = "new";
 
-type Selection = { kind: "product" | "category" | "testimonial"; id: string } | null;
-type AdminView = "home" | "products" | "category" | "testimonials" | "banner";
+type Selection = { kind: "product" | "category" | "testimonial" | "gallery" | "designGallery"; id: string } | null;
+type AdminView = "home" | "products" | "category" | "testimonials" | "gallery" | "designGallery" | "banner";
 
 function FormFeedback({ state }: { state: ActionResult }) {
   if (!state.error && !state.message) {
@@ -148,6 +160,8 @@ export function AdminDashboard({
   categories,
   products,
   testimonials,
+  galleryImages,
+  designImages,
   banner,
   overview,
   cloudinaryCloudName,
@@ -156,6 +170,8 @@ export function AdminDashboard({
   categories: Category[];
   products: Product[];
   testimonials: Testimonial[];
+  galleryImages: KitchenGalleryImage[];
+  designImages: DesignGalleryImage[];
   banner: SiteBanner | null;
   overview: AdminOverview;
   cloudinaryCloudName?: string;
@@ -174,6 +190,8 @@ export function AdminDashboard({
   const [productState, productAction, productPending] = useActionState(saveProduct, initialState);
   const [categoryState, categoryAction, categoryPending] = useActionState(saveCategory, initialState);
   const [testimonialState, testimonialAction, testimonialPending] = useActionState(saveTestimonial, initialState);
+  const [galleryState, galleryAction, galleryPending] = useActionState(saveKitchenGalleryImage, initialState);
+  const [designGalleryState, designGalleryAction, designGalleryPending] = useActionState(saveDesignGalleryImage, initialState);
   const [bannerState, bannerAction, bannerPending] = useActionState(saveBanner, initialState);
   const [bannerToggleState, bannerToggleAction, bannerTogglePending] = useActionState(toggleBanner, initialState);
 
@@ -189,9 +207,19 @@ export function AdminDashboard({
     selection?.kind === "testimonial" && selection.id !== NEW_ITEM
       ? testimonials.find((testimonial) => testimonial.id === selection.id) ?? null
       : null;
+  const editingGalleryImage =
+    selection?.kind === "gallery" && selection.id !== NEW_ITEM
+      ? galleryImages.find((image) => image.id === selection.id) ?? null
+      : null;
+  const editingDesignImage =
+    selection?.kind === "designGallery" && selection.id !== NEW_ITEM
+      ? designImages.find((image) => image.id === selection.id) ?? null
+      : null;
   const isNewProduct = selection?.kind === "product" && selection.id === NEW_ITEM;
   const isNewCategory = selection?.kind === "category" && selection.id === NEW_ITEM;
   const isNewTestimonial = selection?.kind === "testimonial" && selection.id === NEW_ITEM;
+  const isNewGalleryImage = selection?.kind === "gallery" && selection.id === NEW_ITEM;
+  const isNewDesignImage = selection?.kind === "designGallery" && selection.id === NEW_ITEM;
 
   const parentCategories = categories.filter(
     (category) => !category.parent_id && category.id !== editingCategory?.id,
@@ -261,6 +289,10 @@ export function AdminDashboard({
       select({ kind: "category", id: NEW_ITEM });
     } else if (view === "testimonials") {
       select({ kind: "testimonial", id: NEW_ITEM });
+    } else if (view === "gallery") {
+      select({ kind: "gallery", id: NEW_ITEM });
+    } else if (view === "designGallery") {
+      select({ kind: "designGallery", id: NEW_ITEM });
     } else {
       select(null);
     }
@@ -292,9 +324,13 @@ export function AdminDashboard({
                     ? editingCategory ? "Edit Category" : "Add Category"
                     : activeView === "testimonials"
                       ? editingTestimonial ? "Edit Testimonial" : "Testimonials"
-                      : "Banner"}
+                      : activeView === "gallery"
+                        ? editingGalleryImage ? "Edit Kitchen Photo" : "Kitchen with us"
+                        : activeView === "designGallery"
+                          ? editingDesignImage ? "Edit Home Design Photo" : "Design your home"
+                        : "Banner"}
             </h1>
-            <p>Catalog management <span aria-hidden="true">/</span> {activeView === "category" ? "Categories" : activeView === "testimonials" ? "Testimonials" : activeView === "products" ? "Products" : activeView === "banner" ? "Banner" : "Overview"}</p>
+            <p>Catalog management <span aria-hidden="true">/</span> {activeView === "category" ? "Categories" : activeView === "testimonials" ? "Testimonials" : activeView === "gallery" ? "Kitchen with us" : activeView === "designGallery" ? "Design your home" : activeView === "products" ? "Products" : activeView === "banner" ? "Banner" : "Overview"}</p>
           </div>
         </div>
         <div className="admin-header-actions">
@@ -309,6 +345,16 @@ export function AdminDashboard({
           {activeView === "testimonials" && selection?.kind === "testimonial" && (
             <button className="admin-publish-button" disabled={testimonialPending} form="testimonial-form" type="submit">
               {testimonialPending ? "Saving..." : editingTestimonial ? "Save changes" : "Add testimonial"}
+            </button>
+          )}
+          {activeView === "gallery" && selection?.kind === "gallery" && (
+            <button className="admin-publish-button" disabled={galleryPending} form="gallery-form" type="submit">
+              {galleryPending ? "Saving..." : editingGalleryImage ? "Save changes" : "Add photo"}
+            </button>
+          )}
+          {activeView === "designGallery" && selection?.kind === "designGallery" && (
+            <button className="admin-publish-button" disabled={designGalleryPending} form="design-gallery-form" type="submit">
+              {designGalleryPending ? "Saving..." : editingDesignImage ? "Save changes" : "Add photo"}
             </button>
           )}
         </div>
@@ -353,6 +399,22 @@ export function AdminDashboard({
             >
               <span aria-hidden="true">❝</span> Testimonials
               <span className="admin-nav-count">{testimonials.length}</span>
+            </button>
+            <button
+              className={`admin-nav-action ${activeView === "gallery" ? "is-active" : ""}`}
+              onClick={() => showView("gallery")}
+              type="button"
+            >
+              <span aria-hidden="true">▧</span> Kitchen with us
+              <span className="admin-nav-count">{galleryImages.length}</span>
+            </button>
+            <button
+              className={`admin-nav-action ${activeView === "designGallery" ? "is-active" : ""}`}
+              onClick={() => showView("designGallery")}
+              type="button"
+            >
+              <span aria-hidden="true">▧</span> Design your home
+              <span className="admin-nav-count">{designImages.length}</span>
             </button>
             <button
               className={`admin-nav-action ${activeView === "banner" ? "is-active" : ""}`}
@@ -451,6 +513,114 @@ export function AdminDashboard({
                           onClick={() => {
                             if (window.confirm(`Delete "${category.name}" and its subcategories?`)) {
                               runDelete(deleteCategory, category.id);
+                            }
+                          }}
+                          type="button"
+                        >Delete</button>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          )}
+
+          {activeView === "gallery" && (
+            <section className="admin-panel">
+              <div className="admin-panel-heading">
+                <h2>Kitchen photos <span className="admin-list-count">{galleryImages.length}</span></h2>
+                <button
+                  className={isNewGalleryImage ? "is-active" : ""}
+                  onClick={() => {
+                    setFormKey((key) => key + 1);
+                    select({ kind: "gallery", id: NEW_ITEM });
+                  }}
+                  type="button"
+                >
+                  + Add photo
+                </button>
+              </div>
+              {galleryImages.length === 0 ? (
+                <p className="admin-empty">No kitchen photos yet. Add your first photo below.</p>
+              ) : (
+                <ul className="admin-manage-list">
+                  {galleryImages.map((image) => (
+                    <li key={image.id}>
+                      <span
+                        aria-label={image.alt_text}
+                        className="admin-manage-thumb"
+                        role="img"
+                        style={{ backgroundImage: `url("${image.image_url}")` }}
+                      />
+                      <span className="admin-manage-info">
+                        <strong>{image.alt_text}</strong>
+                        <span>Homepage kitchen gallery</span>
+                      </span>
+                      <span className="admin-manage-actions">
+                        <button
+                          onClick={() => select({ kind: "gallery", id: image.id })}
+                          type="button"
+                        >Edit</button>
+                        <button
+                          className="admin-delete"
+                          disabled={isDeleting}
+                          onClick={() => {
+                            if (window.confirm(`Delete "${image.alt_text}" from the kitchen gallery?`)) {
+                              runDelete(deleteKitchenGalleryImage, image.id);
+                            }
+                          }}
+                          type="button"
+                        >Delete</button>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          )}
+
+          {activeView === "designGallery" && (
+            <section className="admin-panel">
+              <div className="admin-panel-heading">
+                <h2>Design photos <span className="admin-list-count">{designImages.length}</span></h2>
+                <button
+                  className={isNewDesignImage ? "is-active" : ""}
+                  onClick={() => {
+                    setFormKey((key) => key + 1);
+                    select({ kind: "designGallery", id: NEW_ITEM });
+                  }}
+                  type="button"
+                >
+                  + Add photo
+                </button>
+              </div>
+              {designImages.length === 0 ? (
+                <p className="admin-empty">No design photos yet. Add your first photo below.</p>
+              ) : (
+                <ul className="admin-manage-list">
+                  {designImages.map((image) => (
+                    <li key={image.id}>
+                      <span
+                        aria-label={image.alt_text}
+                        className="admin-manage-thumb"
+                        role="img"
+                        style={{ backgroundImage: `url("${image.image_url}")` }}
+                      />
+                      <span className="admin-manage-info">
+                        <strong>{image.alt_text}</strong>
+                        <span>Homepage design gallery</span>
+                      </span>
+                      <span className="admin-manage-actions">
+                        <button
+                          onClick={() => select({ kind: "designGallery", id: image.id })}
+                          type="button"
+                        >Edit</button>
+                        <button
+                          className="admin-delete"
+                          disabled={isDeleting}
+                          onClick={() => {
+                            if (window.confirm(`Delete "${image.alt_text}" from the design gallery?`)) {
+                              runDelete(deleteDesignGalleryImage, image.id);
                             }
                           }}
                           type="button"
@@ -571,9 +741,87 @@ export function AdminDashboard({
                 </div>
               </form>
             </section>
+          ) : activeView === "gallery" && selection?.kind === "gallery" ? (
+            <section className="admin-panel admin-category-editor">
+              <div className="admin-section-heading">
+                <div>
+                  <h2>{editingGalleryImage ? "Update kitchen photo" : "Add a kitchen photo"}</h2>
+                  <p>Upload an image and add a short description for the homepage gallery.</p>
+                </div>
+              </div>
+              <form
+                action={galleryAction}
+                className="admin-form"
+                id="gallery-form"
+                key={`${selectionKey}-${formKey}`}
+              >
+                {editingGalleryImage && <input name="id" type="hidden" value={editingGalleryImage.id} />}
+                <ImageField
+                  cloudName={cloudinaryCloudName}
+                  defaultUrl={editingGalleryImage?.image_url ?? ""}
+                  uploadPreset={cloudinaryUploadPreset}
+                />
+                <label>
+                  Photo description <span aria-hidden="true">*</span>
+                  <input
+                    defaultValue={editingGalleryImage?.alt_text ?? ""}
+                    maxLength={180}
+                    name="altText"
+                    placeholder="e.g. Modern kitchen with built-in appliances"
+                    ref={editorFieldRef}
+                    required
+                  />
+                </label>
+                <FormFeedback state={galleryState} />
+                <div className="admin-form-actions">
+                  <button disabled={galleryPending} type="submit">
+                    {galleryPending ? "Saving..." : editingGalleryImage ? "Update photo" : "Add photo"}
+                  </button>
+                </div>
+              </form>
+            </section>
+          ) : activeView === "designGallery" && selection?.kind === "designGallery" ? (
+            <section className="admin-panel admin-category-editor">
+              <div className="admin-section-heading">
+                <div>
+                  <h2>{editingDesignImage ? "Update design photo" : "Add a design photo"}</h2>
+                  <p>Upload an image and add a short description for the homepage gallery.</p>
+                </div>
+              </div>
+              <form
+                action={designGalleryAction}
+                className="admin-form"
+                id="design-gallery-form"
+                key={`${selectionKey}-${formKey}`}
+              >
+                {editingDesignImage && <input name="id" type="hidden" value={editingDesignImage.id} />}
+                <ImageField
+                  cloudName={cloudinaryCloudName}
+                  defaultUrl={editingDesignImage?.image_url ?? ""}
+                  uploadPreset={cloudinaryUploadPreset}
+                />
+                <label>
+                  Photo description <span aria-hidden="true">*</span>
+                  <input
+                    defaultValue={editingDesignImage?.alt_text ?? ""}
+                    maxLength={180}
+                    name="altText"
+                    placeholder="e.g. Contemporary kitchen design with warm finishes"
+                    ref={editorFieldRef}
+                    required
+                  />
+                </label>
+                <FormFeedback state={designGalleryState} />
+                <div className="admin-form-actions">
+                  <button disabled={designGalleryPending} type="submit">
+                    {designGalleryPending ? "Saving..." : editingDesignImage ? "Update photo" : "Add photo"}
+                  </button>
+                </div>
+              </form>
+            </section>
           ) : !selection ? (
             <section className="admin-panel admin-placeholder">
-              <p className="eyebrow">{activeView === "products" ? "Product management" : activeView === "category" ? "Category management" : "Testimonial management"}</p>
+              <p className="eyebrow">{activeView === "products" ? "Product management" : activeView === "category" ? "Category management" : activeView === "gallery" ? "Kitchen gallery management" : activeView === "designGallery" ? "Home design gallery management" : "Testimonial management"}</p>
               <h2>Select an item or add a new one.</h2>
               <p className="admin-panel-hint">Choose an item from the list above or use the add button.</p>
             </section>
