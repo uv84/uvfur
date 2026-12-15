@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import {
   getCatalogData,
@@ -12,19 +13,33 @@ import { HomeCategoryBrowser } from "./HomeCategoryBrowser";
 import { SiteFooter } from "./SiteFooter";
 
 const applianceBrands = [
-  "LG",
-  "Samsung",
-  "IFB",
-  "Miele",
-  "SMEG",
-  "Elica",
-  "Whirlpool",
-  "Siemens",
-  "Bosch",
-  "KAFF",
-  "Faber",
-  "Gaggenau",
-  "NEFF",
+  { name: "LG", logo: "/brands/lg.png" },
+  { name: "Samsung", logo: "/brands/samsung.png" },
+  { name: "IFB", logo: "/brands/ifb.png" },
+  { name: "Miele", logo: "/brands/miele.png" },
+  { name: "SMEG", logo: "/brands/smeg.png" },
+  { name: "Elica", logo: "/brands/elica.svg" },
+  { name: "Whirlpool", logo: "/brands/whirlpool.png" },
+  { name: "Siemens", logo: "/brands/siemens.png" },
+  { name: "Bosch", logo: "/brands/bosch.png" },
+  { name: "KAFF", logo: "/brands/kaff.png" },
+  { name: "Faber", logo: "/brands/faber.png" },
+  { name: "Gaggenau", logo: "/brands/gaggenau.png" },
+  { name: "NEFF", logo: "/brands/neff.png" },
+];
+
+const dummyDesignImages = [
+  { id: "design-dummy-1", image_url: "/design-gallery/design-1.jpg", alt_text: "Design your home preview" },
+  { id: "design-dummy-2", image_url: "/design-gallery/design-2.jpg", alt_text: "Design your home preview" },
+  { id: "design-dummy-3", image_url: "/design-gallery/design-3.jpg", alt_text: "Design your home preview" },
+  { id: "design-dummy-4", image_url: "/design-gallery/design-4.jpg", alt_text: "Design your home preview" },
+  { id: "design-dummy-5", image_url: "/design-gallery/design-5.jpg", alt_text: "Design your home preview" },
+  { id: "design-dummy-6", image_url: "/design-gallery/design-6.jpg", alt_text: "Design your home preview" },
+];
+
+const applianceBrandRows = [
+  applianceBrands.slice(0, 7),
+  applianceBrands.slice(7),
 ];
 
 export default function Home() {
@@ -84,14 +99,34 @@ export default function Home() {
         <div className="hero-index"><span>01</span><i></i><span>03</span></div>
       </section>
 
-      <section className="brand-showcase" aria-labelledby="brand-showcase-title">
+      <section className="brand-showcase" aria-label="Brands we carry">
         <div className="brand-showcase-inner">
-          <h2 id="brand-showcase-title">Brands we carry</h2>
-          <ul className="brand-logo-grid">
-            {applianceBrands.map((brand) => (
-              <li key={brand}>{brand}</li>
-            ))}
-          </ul>
+          {applianceBrandRows.map((brands, rowIndex) => (
+            <div className="brand-logo-marquee" key={rowIndex}>
+              <div className={`brand-logo-track brand-logo-track-${rowIndex + 1}`}>
+                {[0, 1].map((copyIndex) => (
+                  <ul
+                    aria-hidden={copyIndex === 1}
+                    className={`brand-logo-set brand-logo-set-${rowIndex + 1}`}
+                    key={copyIndex}
+                  >
+                    {brands.map((brand) => (
+                      <li key={`${copyIndex}-${brand.name}`}>
+                        <Image
+                          alt={copyIndex === 0 ? `${brand.name} logo` : ""}
+                          className="brand-logo-image"
+                          height={48}
+                          src={brand.logo}
+                          unoptimized
+                          width={120}
+                        />
+                      </li>
+                    ))}
+                  </ul>
+                ))}
+              </div>
+            </div>
+          ))}
         </div>
       </section>
 
@@ -107,6 +142,8 @@ export default function Home() {
       >
         <HomeCatalogSection />
       </Suspense>
+
+      <HomeSupportSection />
 
       <section className="benefits-section" aria-labelledby="benefits-title">
         <div className="benefits-panel">
@@ -204,9 +241,125 @@ export default function Home() {
       </section> */}
 
       <SiteFooter
-        centerText="© beingstones | Proudly Serving Since 2012"
+        centerText="© beingstones | Proudly Serving Since 1999"
       />
     </main>
+  );
+}
+
+function HomeSupportSection() {
+  const supportItems = [
+    {
+      title: "Purchased registration",
+      description: "Register your purchased appliance for warranty and support.",
+      icon: "registration",
+    },
+    {
+      title: "Commercial appliances support",
+      description: "Find trusted troubleshooting and support for commercial appliances.",
+      icon: "support",
+    },
+    {
+      title: "Repair request",
+      description: "Request a repair service and arrange support conveniently online.",
+      icon: "repair",
+    },
+    {
+      title: "Repair call rates",
+      description: "Connect with our service team and discuss repair call rates.",
+      icon: "call",
+    },
+    {
+      title: "WhatsApp",
+      description: "Chat with our support team on WhatsApp for quick help.",
+      icon: "whatsapp",
+    },
+    {
+      title: "Email us",
+      description: "Send us an email and our team will get back to you.",
+      icon: "email",
+    },
+  ];
+
+  return (
+    <section className="support-section" aria-labelledby="support-heading">
+      <div className="support-panel">
+        <div className="support-heading">
+          <div>
+            <p className="eyebrow">We&apos;re here to provide all the help you need</p>
+            <h2 id="support-heading">Need help?</h2>
+          </div>
+          <span className="support-kicker">Support, all the way</span>
+        </div>
+        <div className="support-grid">
+          {supportItems.map((item) => (
+            <Link className="support-card" href="/contact-us" key={item.title}>
+              <span className={`support-icon support-icon-${item.icon}`} aria-hidden="true">
+                <SupportIcon type={item.icon} />
+              </span>
+              <span className="support-card-copy">
+                <strong>{item.title}</strong>
+                <span>{item.description}</span>
+              </span>
+              <span className="support-card-arrow" aria-hidden="true">→</span>
+            </Link>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function SupportIcon({ type }: { type: string }) {
+  if (type === "registration") {
+    return (
+      <svg viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="8" />
+        <path d="M12 8v8M8 12h8" />
+      </svg>
+    );
+  }
+
+  if (type === "support") {
+    return (
+      <svg viewBox="0 0 24 24">
+        <rect x="4" y="4" width="7" height="16" rx="1" />
+        <rect x="13" y="4" width="7" height="7" rx="1" />
+        <path d="M13 15h7M16.5 12v6" />
+      </svg>
+    );
+  }
+
+  if (type === "repair") {
+    return (
+      <svg viewBox="0 0 24 24">
+        <path d="M14.5 5.5a4 4 0 0 0-5.2 5.2L4 16l4 4 5.3-5.3a4 4 0 0 0 5.2-5.2l-3 3-2.5-.5-.5-2.5 3-3Z" />
+      </svg>
+    );
+  }
+
+  if (type === "call") {
+    return (
+      <svg viewBox="0 0 24 24">
+        <path d="M8 4 5 6c.5 6.5 6.5 12.5 13 13l2-3-4-2-2 2c-2.2-1-4-2.8-5-5l2-2-3-5Z" />
+      </svg>
+    );
+  }
+
+  if (type === "whatsapp") {
+    return (
+      <svg viewBox="0 0 24 24">
+        <path d="M5 19l1.2-4A7 7 0 1 1 9 18l-4 1Z" />
+        <path d="M9 9c.5 2.5 2.5 4.5 5 5" />
+      </svg>
+    );
+  }
+
+  return (
+    <svg viewBox="0 0 24 24">
+      <rect x="3" y="5" width="18" height="14" rx="1" />
+      <path d="m4 7 8 6 8-6" />
+    </svg>
   );
 }
 
@@ -294,18 +447,21 @@ async function KitchenGallerySection() {
     <HomeGallerySection
       emptyMessage="Add your kitchen photos from the “Kitchen with us” section in admin."
       images={images}
+      subtitle="Beautiful spaces, designed around your lifestyle."
       title="Kitchen with us"
     />
   );
 }
 
 async function HomeDesignGallerySection() {
-  const images = await getDesignGalleryImages();
+  const databaseImages = await getDesignGalleryImages();
+  const images = databaseImages.length > 0 ? databaseImages : dummyDesignImages;
 
   return (
     <HomeGallerySection
       emptyMessage="Add your design photos from the “Design your home” section in admin."
       images={images}
+      subtitle="Thoughtful details, created for the way you live."
       title="Design your home"
     />
   );
@@ -314,16 +470,19 @@ async function HomeDesignGallerySection() {
 function HomeGallerySection({
   emptyMessage,
   images,
+  subtitle,
   title,
 }: {
   emptyMessage: string;
   images: { id: string; image_url: string; alt_text: string }[];
+  subtitle?: string;
   title: string;
 }) {
   return (
     <section className="kitchen-gallery-section" aria-label={title}>
       <div className="kitchen-gallery-inner">
         <h2>{title}</h2>
+        {subtitle && <p className="kitchen-gallery-subtitle">{subtitle}</p>}
         {images.length > 0 ? (
           <div className="kitchen-gallery-grid">
             {images.map((image) => (
