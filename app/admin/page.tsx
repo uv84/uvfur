@@ -17,6 +17,7 @@ import "./admin.css";
 
 export const metadata = {
   title: "Catalog Admin | Appliance Studio",
+  alternates: { canonical: "/admin" },
   robots: { index: false, follow: false },
 };
 

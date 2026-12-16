@@ -7,6 +7,9 @@ export const metadata: Metadata = {
   title: "Contact Us | Appliance Studio",
   description:
     "Get in touch by phone, fax, or email, and find location details and directions.",
+  alternates: {
+    canonical: "/contact-us",
+  },
 };
 
 const contact = {

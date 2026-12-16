@@ -11,6 +11,9 @@ export const metadata: Metadata = {
   title: "Home Appliances | Appliance Studio",
   description:
     "Explore Bosch washing machines, ovens, dishwashers, and refrigerators. Ask our team for your best price.",
+  alternates: {
+    canonical: "/products",
+  },
 };
 
 const exploreTopics = [

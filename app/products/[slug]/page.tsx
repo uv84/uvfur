@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { cache, Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -8,9 +8,31 @@ import { SiteFooter } from "../../SiteFooter";
 import { ProductsHeader } from "../ProductsHeader";
 import "../products.css";
 
-export const metadata: Metadata = {
-  title: "Product details | Appliance Studio",
-};
+const getCachedProductBySlug = cache(getProductBySlug);
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const product = await getCachedProductBySlug(slug);
+
+  if (!product) {
+    return {
+      title: "Product not found | Beingstones",
+      robots: { index: false, follow: true },
+    };
+  }
+
+  return {
+    title: `${product.name} | Home Appliances | Beingstones`,
+    description: product.description,
+    alternates: {
+      canonical: `/products/${encodeURIComponent(product.slug)}`,
+    },
+  };
+}
 
 export default function ProductDetailPage({
   params,
@@ -37,7 +59,7 @@ async function ProductDetailContent({
 }) {
   const { slug } = await params;
   const [product, banner] = await Promise.all([
-    getProductBySlug(slug),
+    getCachedProductBySlug(slug),
     getSiteBanner(),
   ]);
 

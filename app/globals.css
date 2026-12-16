@@ -1185,6 +1185,18 @@ h2 em {
   font-size: 10px;
 }
 
+.footer-contact-link {
+  color: #c0c9d5;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: color .2s ease;
+}
+
+.footer-contact-link:hover {
+  color: #faedcd;
+}
+
 .footer-back-to-top:hover {
   color: #faedcd;
 }
@@ -1900,7 +1912,8 @@ body,
 
 .site-footer > p,
 .footer-right-text,
-.footer-back-to-top {
+.footer-back-to-top,
+.footer-contact-link {
   color: var(--muted);
 }
 
@@ -2566,7 +2579,8 @@ body,
 
 .site-footer > p,
 .footer-right-text,
-.footer-back-to-top {
+.footer-back-to-top,
+.footer-contact-link {
   color: var(--muted);
 }
 
@@ -2581,6 +2595,10 @@ body,
 }
 
 .footer-back-to-top:hover {
+  color: var(--ink);
+}
+
+.footer-contact-link:hover {
   color: var(--ink);
 }
 

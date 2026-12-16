@@ -17,6 +17,9 @@ export function SiteFooter({ centerText, rightText, backToTop = false }: SiteFoo
       <p>{centerText}</p>
       <div className="footer-right">
         {rightText ? <span className="footer-right-text">{rightText}</span> : null}
+        <Link className="footer-contact-link" href="/contact-us">
+          Contact us
+        </Link>
         {backToTop ? (
           <a className="footer-back-to-top" href="#top">
             Back to top <span aria-hidden="true">↑</span>

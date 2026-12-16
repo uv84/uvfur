@@ -30,7 +30,7 @@ npm run dev
 19. Set `CLOUDINARY_CLOUD_NAME` and `CLOUDINARY_UPLOAD_PRESET` in `.env.local` to enable image uploads in the admin. The preset must allow unsigned uploads.
 20. Restart the dev server and open `/products` to see the catalog or `/admin` to sign in and manage the catalog, homepage testimonials, kitchen and design galleries, and products-page banner. New customer reviews appear in the Testimonials admin view and must be selected there before showing on the homepage. Add, replace, or delete up to six photos in each of the “Kitchen with us” and “Design your home” admin galleries. Save a festival name and enable its festive-offer label in the Banner tab to show it above product prices.
 
-The sitemap is generated at `/sitemap.xml` and includes public pages and active product detail pages.
+The sitemap is generated at `/sitemap.xml` and includes public pages and active product detail pages. `/robots.txt` allows crawlers and links to the sitemap; public pages use canonical URLs based on `NEXT_PUBLIC_SITE_URL` (or the Vercel deployment URL).
 
 When a customer submits a better-price request, their name, phone, email, and selected product are saved in `price_requests`. Registration, commercial appliance support, and repair requests are saved in `support_requests` and shown on the admin overview. If the respective WhatsApp Cloud API template settings are configured, the site sends the store a template notification automatically and keeps the customer in the popup. If automatic delivery is unavailable or fails, the form shows a manual WhatsApp link as a fallback.
 
