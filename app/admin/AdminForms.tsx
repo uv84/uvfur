@@ -16,6 +16,7 @@ import {
   saveDesignGalleryImage,
   saveProduct,
   saveTestimonial,
+  setTestimonialHomepageFeatured,
   toggleBanner,
   type ActionResult,
 } from "./actions";
@@ -28,6 +29,7 @@ import type {
   SiteBanner,
   Testimonial,
 } from "@/lib/catalog";
+import { GALLERY_IMAGE_LIMIT } from "@/lib/gallery";
 import { SUPPORT_REQUEST_TYPES } from "@/lib/support";
 
 const initialState: ActionResult = {};
@@ -185,6 +187,7 @@ export function AdminDashboard({
   const [formKey, setFormKey] = useState(0);
   const [notice, setNotice] = useState<ActionResult>({});
   const [isDeleting, startDelete] = useTransition();
+  const [isUpdatingTestimonial, startTestimonialUpdate] = useTransition();
   const editorRef = useRef<HTMLDivElement>(null);
   const editorFieldRef = useRef<HTMLInputElement>(null);
 
@@ -227,6 +230,9 @@ export function AdminDashboard({
   );
   const categoryNameById = new Map(categories.map((category) => [category.id, category.name]));
   const selectionKey = selection ? `${selection.kind}-${selection.id}` : "none";
+  const featuredTestimonialCount = testimonials.filter(
+    (testimonial) => testimonial.homepage_slot !== null,
+  ).length;
 
   useEffect(() => {
     if (productState.message) {
@@ -307,6 +313,17 @@ export function AdminDashboard({
       if (result.message && selection?.id === id) {
         setSelection(null);
       }
+    });
+  }
+
+  function toggleTestimonialFeatured(testimonial: Testimonial) {
+    setNotice({});
+    startTestimonialUpdate(async () => {
+      const result = await setTestimonialHomepageFeatured(
+        testimonial.id,
+        testimonial.homepage_slot === null,
+      );
+      setNotice(result);
     });
   }
 
@@ -529,9 +546,22 @@ export function AdminDashboard({
           {activeView === "gallery" && (
             <section className="admin-panel">
               <div className="admin-panel-heading">
-                <h2>Kitchen photos <span className="admin-list-count">{galleryImages.length}</span></h2>
+                <div>
+                  <h2>
+                    Kitchen photos{" "}
+                    <span className="admin-list-count">
+                      {galleryImages.length} / {GALLERY_IMAGE_LIMIT}
+                    </span>
+                  </h2>
+                  <p>
+                    {galleryImages.length >= GALLERY_IMAGE_LIMIT
+                      ? "Maximum reached. Delete a photo to add another."
+                      : `Up to ${GALLERY_IMAGE_LIMIT} photos can be added.`}
+                  </p>
+                </div>
                 <button
                   className={isNewGalleryImage ? "is-active" : ""}
+                  disabled={galleryImages.length >= GALLERY_IMAGE_LIMIT}
                   onClick={() => {
                     setFormKey((key) => key + 1);
                     select({ kind: "gallery", id: NEW_ITEM });
@@ -583,9 +613,22 @@ export function AdminDashboard({
           {activeView === "designGallery" && (
             <section className="admin-panel">
               <div className="admin-panel-heading">
-                <h2>Design photos <span className="admin-list-count">{designImages.length}</span></h2>
+                <div>
+                  <h2>
+                    Design photos{" "}
+                    <span className="admin-list-count">
+                      {designImages.length} / {GALLERY_IMAGE_LIMIT}
+                    </span>
+                  </h2>
+                  <p>
+                    {designImages.length >= GALLERY_IMAGE_LIMIT
+                      ? "Maximum reached. Delete a photo to add another."
+                      : `Up to ${GALLERY_IMAGE_LIMIT} photos can be added.`}
+                  </p>
+                </div>
                 <button
                   className={isNewDesignImage ? "is-active" : ""}
+                  disabled={designImages.length >= GALLERY_IMAGE_LIMIT}
                   onClick={() => {
                     setFormKey((key) => key + 1);
                     select({ kind: "designGallery", id: NEW_ITEM });
@@ -637,7 +680,10 @@ export function AdminDashboard({
           {activeView === "testimonials" && (
             <section className="admin-panel">
               <div className="admin-panel-heading">
-                <h2>Testimonials <span className="admin-list-count">{testimonials.length}</span></h2>
+                <div>
+                  <h2>Testimonials <span className="admin-list-count">{testimonials.length}</span></h2>
+                  <p>{featuredTestimonialCount} of 3 featured on the homepage. New reviews need your approval.</p>
+                </div>
                 <button
                   className={isNewTestimonial ? "is-active" : ""}
                   onClick={() => select({ kind: "testimonial", id: NEW_ITEM })}
@@ -654,9 +700,31 @@ export function AdminDashboard({
                     <li key={testimonial.id}>
                       <span className="admin-manage-info">
                         <strong>{testimonial.customer_name}</strong>
+                        <span>
+                          {testimonial.rating} / 5 stars
+                          {testimonial.homepage_slot === null
+                            ? " · Not featured"
+                            : ` · Homepage position ${testimonial.homepage_slot}`}
+                          {testimonial.customer_title === "Sample review" &&
+                            " · Sample"}
+                        </span>
                         <span>{testimonial.content}</span>
                       </span>
-                      <span className="admin-manage-actions">
+                      <span className="admin-manage-actions admin-testimonial-actions">
+                        <button
+                          disabled={
+                            isUpdatingTestimonial ||
+                            isDeleting ||
+                            (testimonial.homepage_slot === null &&
+                              featuredTestimonialCount >= 3)
+                          }
+                          onClick={() => toggleTestimonialFeatured(testimonial)}
+                          type="button"
+                        >
+                          {testimonial.homepage_slot === null
+                            ? "Feature"
+                            : "Unfeature"}
+                        </button>
                         <button
                           onClick={() => select({ kind: "testimonial", id: testimonial.id })}
                           type="button"
@@ -1036,7 +1104,7 @@ export function AdminDashboard({
               <div className="admin-section-heading">
                 <div>
                   <h2>{editingTestimonial ? "Testimonial details" : "Add a testimonial"}</h2>
-                  <p>Customer stories are displayed on the homepage as soon as they are saved.</p>
+                  <p>Choose up to three reviews to feature on the homepage.</p>
                 </div>
               </div>
               <form
@@ -1056,6 +1124,20 @@ export function AdminDashboard({
                     ref={editorFieldRef}
                     required
                   />
+                </label>
+                <label>
+                  Rating <span aria-hidden="true">*</span>
+                  <select
+                    defaultValue={String(editingTestimonial?.rating ?? 5)}
+                    name="rating"
+                    required
+                  >
+                    {[5, 4, 3, 2, 1].map((rating) => (
+                      <option key={rating} value={rating}>
+                        {rating} {rating === 1 ? "star" : "stars"}
+                      </option>
+                    ))}
+                  </select>
                 </label>
                 <label>
                   Customer title <span>(optional)</span>

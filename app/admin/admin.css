@@ -245,6 +245,11 @@
   cursor: pointer;
 }
 
+.admin-panel-heading button:disabled {
+  cursor: not-allowed;
+  opacity: .55;
+}
+
 .admin-panel-heading button.is-active {
   background: var(--ink);
   color: #faedcd;
@@ -1414,6 +1419,17 @@
   border-top: 1px solid #eef0dc;
 }
 
+.admin-panel-heading > div {
+  display: grid;
+  gap: 5px;
+}
+
+.admin-panel-heading > div p {
+  margin: 0;
+  color: #68705a;
+  font-size: 10px;
+}
+
 .admin-manage-thumb {
   width: 40px;
   height: 40px;
@@ -1451,6 +1467,11 @@
   display: flex;
   flex: none;
   gap: 6px;
+}
+
+.admin-testimonial-actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
 }
 
 .admin-manage-actions button {

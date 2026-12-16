@@ -70,10 +70,14 @@ CREATE TABLE IF NOT EXISTS testimonials (
   customer_name text NOT NULL,
   customer_title text NOT NULL DEFAULT '',
   content text NOT NULL,
+  rating smallint NOT NULL DEFAULT 5 CHECK (rating BETWEEN 1 AND 5),
+  homepage_slot smallint CHECK (homepage_slot BETWEEN 1 AND 3),
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
 CREATE INDEX IF NOT EXISTS testimonials_created_at_idx ON testimonials(created_at DESC);
+CREATE UNIQUE INDEX IF NOT EXISTS testimonials_homepage_slot_idx
+  ON testimonials(homepage_slot);
 
 CREATE TABLE IF NOT EXISTS kitchen_gallery_images (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -108,17 +112,19 @@ CREATE TABLE IF NOT EXISTS site_banner (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 
-INSERT INTO testimonials (customer_name, customer_title, content)
-SELECT seed.customer_name, seed.customer_title, seed.content
+INSERT INTO testimonials (
+  customer_name, customer_title, content, homepage_slot
+)
+SELECT seed.customer_name, seed.customer_title, seed.content, seed.homepage_slot
 FROM (
   VALUES
-    ('Demo Customer 1', 'Sample content - replace before publishing',
-      'This is placeholder testimonial content. Replace it with a verified customer review before publishing.'),
-    ('Demo Customer 2', 'Sample content - replace before publishing',
-      'This sample is for preview purposes only. Add a real customer testimonial before publishing.'),
-    ('Demo Customer 3', 'Sample content - replace before publishing',
-      'Your customers'' verified feedback can go here. Replace this demo text before publishing.')
-) AS seed(customer_name, customer_title, content)
+    ('Aditi Sharma', 'Sample review',
+      'The team was helpful and made it easy to compare appliances for our home.', 1),
+    ('Rohan Mehta', 'Sample review',
+      'I appreciated the clear explanations and smooth assistance from the store team.', 2),
+    ('Neha Iyer', 'Sample review',
+      'The service was friendly, and the team helped us find the right appliance for our needs.', 3)
+) AS seed(customer_name, customer_title, content, homepage_slot)
 WHERE NOT EXISTS (
   SELECT 1
   FROM testimonials

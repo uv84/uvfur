@@ -35,6 +35,13 @@ export function BrandShowcase() {
 
   return (
     <section className="brand-showcase" aria-label="Brands we carry">
+      <div className="brand-showcase-heading">
+        <p className="brand-showcase-eyebrow">World-class appliance names</p>
+        <h2>Our Trusted Brand Partners</h2>
+        <span aria-hidden="true" className="brand-showcase-divider">
+          ✦
+        </span>
+      </div>
       <div className="brand-showcase-inner brand-showcase-desktop">
         {[
           applianceBrands.slice(0, 7),

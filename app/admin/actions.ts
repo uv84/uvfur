@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { neon, NeonDbError } from "@neondatabase/serverless";
 import "@/lib/neon";
+import { GALLERY_IMAGE_LIMIT } from "@/lib/gallery";
 import {
   clearAdminSession,
   createAdminSession,
@@ -365,6 +366,8 @@ export async function saveTestimonial(
   const customerName = formText(formData, "customerName");
   const customerTitle = formText(formData, "customerTitle");
   const content = formText(formData, "content");
+  const ratingText = formText(formData, "rating");
+  const rating = Number(ratingText);
 
   if (!customerName || customerName.length > 120) {
     return { error: "Customer names must be between 1 and 120 characters." };
@@ -376,6 +379,10 @@ export async function saveTestimonial(
 
   if (!content || content.length > 2000) {
     return { error: "Testimonials must be between 1 and 2,000 characters." };
+  }
+
+  if (!/^[1-5]$/.test(ratingText)) {
+    return { error: "Choose a rating from 1 to 5 stars." };
   }
 
   if (id && !UUID_PATTERN.test(id)) {
@@ -390,13 +397,14 @@ export async function saveTestimonial(
         UPDATE testimonials
         SET customer_name = ${customerName},
             customer_title = ${customerTitle},
-            content = ${content}
+            content = ${content},
+            rating = ${rating}
         WHERE id = ${id}::uuid
       `;
     } else {
       await sql`
-        INSERT INTO testimonials (customer_name, customer_title, content)
-        VALUES (${customerName}, ${customerTitle}, ${content})
+        INSERT INTO testimonials (customer_name, customer_title, content, rating)
+        VALUES (${customerName}, ${customerTitle}, ${content}, ${rating})
       `;
     }
   } catch (error) {
@@ -406,6 +414,83 @@ export async function saveTestimonial(
   revalidatePath("/");
   revalidatePath("/admin");
   return { message: id ? "Testimonial updated." : "Testimonial added." };
+}
+
+export async function setTestimonialHomepageFeatured(
+  testimonialId: string,
+  featured: boolean,
+): Promise<ActionResult> {
+  await requireAdmin();
+
+  if (!UUID_PATTERN.test(testimonialId) || typeof featured !== "boolean") {
+    return { error: "Invalid testimonial." };
+  }
+
+  const sql = getDatabase();
+
+  try {
+    if (featured) {
+      const updated = await sql`
+        UPDATE testimonials AS testimonial
+        SET homepage_slot = available.slot
+        FROM (
+          SELECT slots.slot
+          FROM generate_series(1, 3) AS slots(slot)
+          WHERE NOT EXISTS (
+            SELECT 1
+            FROM testimonials AS featured_testimonial
+            WHERE featured_testimonial.homepage_slot = slots.slot
+          )
+          ORDER BY slots.slot
+          LIMIT 1
+        ) AS available
+        WHERE testimonial.id = ${testimonialId}::uuid
+          AND testimonial.homepage_slot IS NULL
+        RETURNING testimonial.id::text
+      `;
+
+      if (updated.length === 0) {
+        const existing = await sql`
+          SELECT homepage_slot
+          FROM testimonials
+          WHERE id = ${testimonialId}::uuid
+          LIMIT 1
+        `;
+
+        if (existing.length === 0) {
+          return { error: "This testimonial no longer exists." };
+        }
+        if (existing[0].homepage_slot !== null) {
+          return { message: "This testimonial is already featured." };
+        }
+        return { error: "Only three testimonials can be featured on the homepage." };
+      }
+    } else {
+      const updated = await sql`
+        UPDATE testimonials
+        SET homepage_slot = NULL
+        WHERE id = ${testimonialId}::uuid
+        RETURNING id::text
+      `;
+
+      if (updated.length === 0) {
+        return { error: "This testimonial no longer exists." };
+      }
+    }
+  } catch (error) {
+    if (error instanceof NeonDbError && error.code === "23505") {
+      return { error: "Only three testimonials can be featured on the homepage." };
+    }
+    return friendlyDbError(error);
+  }
+
+  revalidatePath("/");
+  revalidatePath("/admin");
+  return {
+    message: featured
+      ? "Testimonial featured on the homepage."
+      : "Testimonial removed from the homepage.",
+  };
 }
 
 export async function deleteTestimonial(testimonialId: string): Promise<ActionResult> {
@@ -461,14 +546,22 @@ export async function saveKitchenGalleryImage(
         WHERE id = ${id}::uuid
       `;
     } else {
-      await sql`
-        INSERT INTO kitchen_gallery_images (image_url, alt_text, sort_order)
-        VALUES (
-          ${image.url},
-          ${altText},
-          COALESCE((SELECT MAX(sort_order) + 1 FROM kitchen_gallery_images), 0)
-        )
-      `;
+      const [, insertedRows] = await sql.transaction([
+        sql`SELECT pg_advisory_xact_lock(hashtext('home-gallery-images'), 1)`,
+        sql`
+          INSERT INTO kitchen_gallery_images (image_url, alt_text, sort_order)
+          SELECT
+            ${image.url},
+            ${altText},
+            COALESCE((SELECT MAX(sort_order) + 1 FROM kitchen_gallery_images), 0)
+          WHERE (SELECT COUNT(*) FROM kitchen_gallery_images) < ${GALLERY_IMAGE_LIMIT}
+          RETURNING id
+        `,
+      ]);
+
+      if (insertedRows.length === 0) {
+        return { error: "Kitchen with us can contain at most 6 photos. Delete a photo before adding another." };
+      }
     }
   } catch (error) {
     return friendlyDbError(error);
@@ -532,14 +625,22 @@ export async function saveDesignGalleryImage(
         WHERE id = ${id}::uuid
       `;
     } else {
-      await sql`
-        INSERT INTO home_design_images (image_url, alt_text, sort_order)
-        VALUES (
-          ${image.url},
-          ${altText},
-          COALESCE((SELECT MAX(sort_order) + 1 FROM home_design_images), 0)
-        )
-      `;
+      const [, insertedRows] = await sql.transaction([
+        sql`SELECT pg_advisory_xact_lock(hashtext('home-gallery-images'), 2)`,
+        sql`
+          INSERT INTO home_design_images (image_url, alt_text, sort_order)
+          SELECT
+            ${image.url},
+            ${altText},
+            COALESCE((SELECT MAX(sort_order) + 1 FROM home_design_images), 0)
+          WHERE (SELECT COUNT(*) FROM home_design_images) < ${GALLERY_IMAGE_LIMIT}
+          RETURNING id
+        `,
+      ]);
+
+      if (insertedRows.length === 0) {
+        return { error: "Design your home can contain at most 6 photos. Delete a photo before adding another." };
+      }
     }
   } catch (error) {
     return friendlyDbError(error);

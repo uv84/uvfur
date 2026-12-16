@@ -3,12 +3,14 @@ import Link from "next/link";
 import {
   getCatalogData,
   getDesignGalleryImages,
+  getFeaturedTestimonials,
   getKitchenGalleryImages,
-  getTestimonials,
+  getTestimonialSummary,
 } from "@/lib/catalog";
 import { BrandShowcase } from "./BrandShowcase";
 import { HeroCarousel } from "./HeroCarousel";
 import { HomeCategoryBrowser } from "./HomeCategoryBrowser";
+import { ReviewSubmissionButton } from "./ReviewSubmissionButton";
 import { SiteFooter } from "./SiteFooter";
 import { SiteHeader } from "./SiteHeader";
 import { SupportRequestButton } from "./SupportRequestButton";
@@ -391,11 +393,10 @@ async function HomeCatalogSection({
 }
 
 async function HomeTestimonialsSection() {
-  const testimonials = await getTestimonials();
-
-  if (testimonials.length === 0) {
-    return null;
-  }
+  const [testimonials, summary] = await Promise.all([
+    getFeaturedTestimonials(),
+    getTestimonialSummary(),
+  ]);
 
   return (
     <section className="testimonials-section" id="testimonials">
@@ -403,20 +404,64 @@ async function HomeTestimonialsSection() {
         <p className="eyebrow">Good words from our customers</p>
         <h2>Made better by <em>you.</em></h2>
         <p>Hear from people who found the right fit for their home with our team.</p>
+        <div className="testimonial-rating-summary">
+          {summary.reviewCount > 0 ? (
+            <>
+              <TestimonialStars rating={Math.round(summary.averageRating)} />
+              <span>
+                <strong>{summary.averageRating.toFixed(1)} out of 5</strong>
+                <span aria-hidden="true"> · </span>
+                Based on {summary.reviewCount}{" "}
+                {summary.reviewCount === 1 ? "review" : "reviews"}
+              </span>
+            </>
+          ) : (
+            <span>Be the first to share your experience.</span>
+          )}
+        </div>
       </div>
       <div className="testimonial-grid">
         {testimonials.map((testimonial) => (
           <article className="testimonial-card" key={testimonial.id}>
-            <span className="testimonial-quote-mark" aria-hidden="true">“</span>
+            <div className="testimonial-card-rating">
+              <span className="testimonial-quote-mark" aria-hidden="true">“</span>
+              <TestimonialStars rating={testimonial.rating} />
+            </div>
             <blockquote>{testimonial.content}</blockquote>
             <div className="testimonial-author">
               <strong>{testimonial.customer_name}</strong>
-              {testimonial.customer_title && <span>{testimonial.customer_title}</span>}
             </div>
           </article>
         ))}
       </div>
+      {testimonials.length === 0 && (
+        <p className="testimonial-empty">Your story could be featured here.</p>
+      )}
+      <div className="testimonial-review-cta">
+        <p>Had a great experience with us?</p>
+        <ReviewSubmissionButton />
+      </div>
     </section>
+  );
+}
+
+function TestimonialStars({ rating }: { rating: number }) {
+  return (
+    <span
+      aria-label={`${rating} out of 5 stars`}
+      className="testimonial-stars"
+      role="img"
+    >
+      {[1, 2, 3, 4, 5].map((star) => (
+        <span
+          className={star <= rating ? "is-filled" : ""}
+          key={star}
+          aria-hidden="true"
+        >
+          ★
+        </span>
+      ))}
+    </span>
   );
 }
 

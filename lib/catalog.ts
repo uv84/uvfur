@@ -33,6 +33,13 @@ export type Testimonial = {
   customer_name: string;
   customer_title: string;
   content: string;
+  rating: number;
+  homepage_slot: number | null;
+};
+
+export type TestimonialSummary = {
+  reviewCount: number;
+  averageRating: number;
 };
 
 export type GalleryImage = {
@@ -201,7 +208,7 @@ export async function getTestimonials(): Promise<Testimonial[]> {
   await connection();
   const sql = getDatabase();
   const rows = await runCatalogQuery(() => sql`
-    SELECT id::text, customer_name, customer_title, content
+    SELECT id::text, customer_name, customer_title, content, rating, homepage_slot
     FROM testimonials
     ORDER BY created_at DESC
   `);
@@ -211,7 +218,49 @@ export async function getTestimonials(): Promise<Testimonial[]> {
     customer_name: String(row.customer_name),
     customer_title: String(row.customer_title),
     content: String(row.content),
+    rating: Number(row.rating),
+    homepage_slot:
+      row.homepage_slot === null ? null : Number(row.homepage_slot),
   }));
+}
+
+export async function getFeaturedTestimonials(): Promise<Testimonial[]> {
+  await connection();
+  const sql = getDatabase();
+  const rows = await runCatalogQuery(() => sql`
+    SELECT id::text, customer_name, customer_title, content, rating, homepage_slot
+    FROM testimonials
+    WHERE homepage_slot IS NOT NULL
+    ORDER BY homepage_slot
+    LIMIT 3
+  `);
+
+  return rows.map((row) => ({
+    id: String(row.id),
+    customer_name: String(row.customer_name),
+    customer_title: String(row.customer_title),
+    content: String(row.content),
+    rating: Number(row.rating),
+    homepage_slot:
+      row.homepage_slot === null ? null : Number(row.homepage_slot),
+  }));
+}
+
+export async function getTestimonialSummary(): Promise<TestimonialSummary> {
+  await connection();
+  const sql = getDatabase();
+  const rows = await runCatalogQuery(() => sql`
+    SELECT
+      COUNT(*)::text AS review_count,
+      COALESCE(AVG(rating), 0)::text AS average_rating
+    FROM testimonials
+  `);
+  const row = rows[0];
+
+  return {
+    reviewCount: Number(row.review_count),
+    averageRating: Number(row.average_rating),
+  };
 }
 
 export async function getKitchenGalleryImages(): Promise<KitchenGalleryImage[]> {
