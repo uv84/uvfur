@@ -1,0 +1,15 @@
+export const APPLIANCE_BRANDS = [
+  { name: "LG", logo: "/brands/lg.png" },
+  { name: "Samsung", logo: "/brands/samsung.png" },
+  { name: "IFB", logo: "/brands/ifb.png" },
+  { name: "Miele", logo: "/brands/miele.png" },
+  { name: "SMEG", logo: "/brands/smeg.png" },
+  { name: "Elica", logo: "/brands/elica.svg" },
+  { name: "Whirlpool", logo: "/brands/whirlpool.png" },
+  { name: "Siemens", logo: "/brands/siemens.png" },
+  { name: "Bosch", logo: "/brands/bosch.png" },
+  { name: "KAFF", logo: "/brands/kaff.png" },
+  { name: "Faber", logo: "/brands/faber.png" },
+  { name: "Gaggenau", logo: "/brands/gaggenau.png" },
+  { name: "NEFF", logo: "/brands/neff.png" },
+] as const;

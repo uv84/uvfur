@@ -30,9 +30,9 @@
 
 .contact-page .main-nav a,
 .contact-page .header-link {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: .04em;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: .035em;
   transition: color .2s ease;
 }
 
@@ -768,46 +768,106 @@
 }
 
 .contact-page {
-  --contact-soft: #fefae0;
-  background: #ffffff;
-  color: #292929;
+  --contact-soft: var(--paper);
+  background: var(--paper);
+  color: var(--ink);
 }
 
 .contact-page .topline,
 .contact-page .location-section,
-.contact-page .header-link,
-.contact-page .directions-button,
 .contact-page .map-pin {
-  background: #fefae0;
-  color: #292929;
+  background: var(--accent);
+  color: var(--ink);
+}
+
+.contact-page .header-link,
+.contact-page .directions-button {
+  background: var(--ink);
+  color: var(--surface);
+}
+
+.contact-page .contact-card {
+  background: var(--surface);
 }
 
 .contact-page .site-footer {
-  background: #ffffff;
-  color: #292929;
+  background: var(--surface);
+  color: var(--ink);
 }
 
 .contact-page .site-header,
 .contact-page .page-hero,
 .contact-page .contact-section,
 .contact-page .contact-card {
-  background: #ffffff;
+  background: var(--paper);
 }
 
 .contact-page .header-link:hover,
 .contact-page .directions-button:hover,
 .contact-page .card-arrow:hover {
-  background: #f3edc9;
-  color: #292929;
+  background: #45423c;
+  color: var(--surface);
 }
 
 .contact-page .contact-card,
 .contact-page .address-block,
 .contact-page .card-arrow {
-  border-color: #e8e4cf;
+  border-color: var(--line);
 }
 
 .contact-page .site-footer > p,
 .contact-page .site-footer > a:last-child {
-  color: #555555;
+  color: var(--muted);
+}
+
+.contact-page .site-header,
+.contact-page .page-hero,
+.contact-page .contact-section {
+  background: var(--paper);
+}
+
+.contact-page .contact-card {
+  background: var(--surface);
+}
+
+.contact-page .header-link,
+.contact-page .directions-button {
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--surface);
+}
+
+.contact-page .header-link:hover,
+.contact-page .directions-button:hover {
+  background: #45423c;
+  color: var(--surface);
+}
+
+.contact-page .site-header {
+  background: var(--surface);
+}
+
+@media (max-width: 1000px) {
+  .contact-page .site-header {
+    height: 76px;
+    padding: 0 5%;
+    gap: 20px;
+  }
+
+  .contact-page .main-nav {
+    display: none;
+  }
+}
+
+@media (max-width: 680px) {
+  .contact-page .site-header {
+    height: 69px;
+    padding: 0 16px;
+    gap: 10px;
+  }
+
+  .contact-page .site-footer {
+    display: flex;
+    padding: 24px 16px;
+  }
 }

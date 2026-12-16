@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { BrandLogo } from "../BrandLogo";
 import { SiteFooter } from "../SiteFooter";
+import { SiteHeader } from "../SiteHeader";
 import "./contact-us.css";
 
 export const metadata: Metadata = {
@@ -56,21 +55,7 @@ export default function ContactPage() {
         <span>Here to help you find the right appliance</span>
       </div>
 
-      <header className="site-header">
-        <Link className="brand" href="/" aria-label="Beingstones home">
-          <BrandLogo priority />
-        </Link>
-
-        <nav className="main-nav" aria-label="Page navigation">
-          <a href="#contact-details">Contact</a>
-          <a href="#location">Location Details</a>
-          <a href="#directions">Maps &amp; Directions</a>
-        </nav>
-
-        <a className="header-link" href={directionsUrl} target="_blank" rel="noreferrer">
-          Get directions <span aria-hidden="true">↗</span>
-        </a>
-      </header>
+      <SiteHeader activePage="contact" />
 
       <section className="page-hero" id="top">
         <div className="hero-art" aria-hidden="true">

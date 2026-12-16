@@ -3,6 +3,7 @@ import "server-only";
 import { neon, NeonDbError } from "@neondatabase/serverless";
 import { connection } from "next/server";
 import "@/lib/neon";
+import type { SupportRequestType } from "@/lib/support";
 
 export type Category = {
   id: string;
@@ -68,6 +69,16 @@ export type AdminOverview = {
     brand_name: string;
     model_number: string;
     full_name: string;
+    phone: string;
+    email: string | null;
+    created_at: string;
+  }[];
+  recentSupportRequests: {
+    id: string;
+    request_type: SupportRequestType;
+    brand_name: string;
+    category_name: string;
+    customer_name: string;
     phone: string;
     email: string | null;
     created_at: string;
@@ -263,7 +274,7 @@ export async function getSiteBanner(): Promise<SiteBanner | null> {
 export async function getAdminOverview(): Promise<AdminOverview> {
   await connection();
   const sql = getDatabase();
-  const [statRows, categoryRows, enquiryRows] = await Promise.all([
+  const [statRows, categoryRows, enquiryRows, supportRows] = await Promise.all([
     runCatalogQuery(() => sql`
       SELECT
         (SELECT COUNT(*) FROM price_requests)::text AS enquiry_count,
@@ -304,6 +315,20 @@ export async function getAdminOverview(): Promise<AdminOverview> {
       ORDER BY created_at DESC
       LIMIT 8
     `),
+    runCatalogQuery(() => sql`
+      SELECT
+        id::text,
+        request_type,
+        brand_name,
+        category_name,
+        customer_name,
+        phone,
+        email,
+        created_at::text
+      FROM support_requests
+      ORDER BY created_at DESC
+      LIMIT 8
+    `),
   ]);
   const stats = statRows[0];
 
@@ -324,6 +349,16 @@ export async function getAdminOverview(): Promise<AdminOverview> {
       brand_name: String(row.brand_name),
       model_number: String(row.model_number),
       full_name: String(row.full_name),
+      phone: String(row.phone),
+      email: row.email === null ? null : String(row.email),
+      created_at: String(row.created_at),
+    })),
+    recentSupportRequests: supportRows.map((row) => ({
+      id: String(row.id),
+      request_type: String(row.request_type) as SupportRequestType,
+      brand_name: String(row.brand_name),
+      category_name: String(row.category_name),
+      customer_name: String(row.customer_name),
       phone: String(row.phone),
       email: row.email === null ? null : String(row.email),
       created_at: String(row.created_at),
@@ -373,4 +408,17 @@ export async function getProductBySlug(slug: string): Promise<Product | null> {
     flipkart_price: row.flipkart_price === null ? null : String(row.flipkart_price),
     image_url: String(row.image_url),
   };
+}
+
+export async function getActiveProductSlugs(): Promise<string[]> {
+  await connection();
+  const sql = getDatabase();
+  const rows = await runCatalogQuery(() => sql`
+    SELECT slug
+    FROM products
+    WHERE is_active = true
+    ORDER BY created_at DESC
+  `);
+
+  return rows.map((row) => String(row.slug));
 }

@@ -1,7 +1,9 @@
 "use server";
 
 import { neon, NeonDbError } from "@neondatabase/serverless";
+import { APPLIANCE_BRANDS } from "@/lib/brands";
 import "@/lib/neon";
+import { notifyStoreOnWhatsApp } from "@/lib/whatsapp";
 
 export type PriceRequestState = {
   error?: string;
@@ -17,102 +19,6 @@ const PHONE_PATTERN = /^\+?[\d\s().-]{7,20}$/;
 function formText(formData: FormData, key: string) {
   const value = formData.get(key);
   return typeof value === "string" ? value.trim() : "";
-}
-
-async function notifyStoreOnWhatsApp({
-  email,
-  fullName,
-  brandName,
-  modelNumber,
-  phone,
-  productName,
-  recipient,
-}: {
-  email: string;
-  fullName: string;
-  brandName: string;
-  modelNumber: string;
-  phone: string;
-  productName: string;
-  recipient: string;
-}): Promise<"sent" | "not-configured" | "failed"> {
-  const accessToken = process.env.WHATSAPP_CLOUD_API_TOKEN?.trim() ?? "";
-  const phoneNumberId = process.env.WHATSAPP_PHONE_NUMBER_ID?.trim() ?? "";
-  const templateName =
-    process.env.WHATSAPP_NOTIFICATION_TEMPLATE_NAME?.trim() ?? "";
-  const language =
-    process.env.WHATSAPP_NOTIFICATION_TEMPLATE_LANGUAGE?.trim() || "en_US";
-  const apiVersion =
-    process.env.WHATSAPP_GRAPH_API_VERSION?.trim() || "v23.0";
-  const requiredValues = [accessToken, phoneNumberId, templateName];
-
-  if (requiredValues.every((value) => !value)) {
-    return "not-configured";
-  }
-
-  if (
-    requiredValues.some((value) => !value) ||
-    !/^\d+$/.test(phoneNumberId) ||
-    !/^[a-z0-9_]+$/.test(templateName) ||
-    !/^v\d+\.\d+$/.test(apiVersion)
-  ) {
-    console.error("WhatsApp Cloud API configuration is incomplete or invalid.");
-    return "failed";
-  }
-
-  try {
-    const response = await fetch(
-      `https://graph.facebook.com/${apiVersion}/${phoneNumberId}/messages`,
-      {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          messaging_product: "whatsapp",
-          to: recipient,
-          type: "template",
-          template: {
-            name: templateName,
-            language: { code: language },
-            components: [
-              {
-                type: "body",
-                parameters: [
-                  [
-                    productName,
-                    ...(brandName ? [`Brand: ${brandName}`] : []),
-                    ...(modelNumber ? [`Model No.: ${modelNumber}`] : []),
-                  ].join(" | "),
-                  fullName,
-                  phone,
-                  email || "Not provided",
-                ].map((text) => ({
-                  type: "text",
-                  text,
-                })),
-              },
-            ],
-          },
-        }),
-        cache: "no-store",
-      },
-    );
-
-    if (!response.ok) {
-      console.error(`WhatsApp Cloud API returned HTTP ${response.status}.`);
-      return "failed";
-    }
-
-    return "sent";
-  } catch (error) {
-    if (!(error instanceof TypeError)) {
-      throw error;
-    }
-    console.error("WhatsApp Cloud API request failed due to a network error.");
-    return "failed";
-  }
 }
 
 export async function createPriceRequest(
@@ -139,8 +45,11 @@ export async function createPriceRequest(
   ) {
     return { error: "Please choose a valid appliance and try again." };
   }
-  if (isCategoryRequest && !brandName) {
-    return { error: "Enter a brand name." };
+  if (
+    isCategoryRequest &&
+    !APPLIANCE_BRANDS.some((brand) => brand.name === brandName)
+  ) {
+    return { error: "Choose a brand from the list." };
   }
   if (brandName.length > 80) {
     return { error: "Brand name must be 80 characters or fewer." };
@@ -237,12 +146,14 @@ export async function createPriceRequest(
   const query = new URLSearchParams({ text: message });
   const whatsappUrl = `https://wa.me/${whatsappNumber}?${query.toString()}`;
   const notificationResult = await notifyStoreOnWhatsApp({
+    details: [
+      String(inserted[0].product_name),
+      ...(brandName ? [`Brand: ${brandName}`] : []),
+      ...(modelNumber ? [`Model No.: ${modelNumber}`] : []),
+    ].join(" | "),
     email,
     fullName,
-    brandName,
-    modelNumber,
     phone,
-    productName: String(inserted[0].product_name),
     recipient: whatsappNumber,
   });
 

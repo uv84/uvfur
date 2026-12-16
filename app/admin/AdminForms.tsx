@@ -28,6 +28,7 @@ import type {
   SiteBanner,
   Testimonial,
 } from "@/lib/catalog";
+import { SUPPORT_REQUEST_TYPES } from "@/lib/support";
 
 const initialState: ActionResult = {};
 const NEW_ITEM = "new";
@@ -1198,6 +1199,49 @@ function AdminHomeDashboard({
                     <a href={`tel:${enquiry.phone}`}>{enquiry.phone}</a>
                     {enquiry.email && (
                       <a href={`mailto:${enquiry.email}`}>{enquiry.email}</a>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <section className="admin-panel admin-dashboard-panel">
+          <div className="admin-panel-heading">
+            <div>
+              <h2>Recent support requests</h2>
+              <p>Registration, commercial support, and repair requests</p>
+            </div>
+          </div>
+          {overview.recentSupportRequests.length === 0 ? (
+            <p className="admin-empty">No support requests received yet.</p>
+          ) : (
+            <ul className="admin-enquiry-list">
+              {overview.recentSupportRequests.map((request) => (
+                <li key={request.id}>
+                  <div className="admin-enquiry-heading">
+                    <strong>{request.customer_name}</strong>
+                    <time dateTime={request.created_at}>
+                      {new Intl.DateTimeFormat("en-IN", {
+                        dateStyle: "medium",
+                        timeStyle: "short",
+                        timeZone: "Asia/Kolkata",
+                      }).format(new Date(request.created_at))}
+                    </time>
+                  </div>
+                  <span className="admin-enquiry-product">
+                    {SUPPORT_REQUEST_TYPES.find(
+                      (type) => type.value === request.request_type,
+                    )?.label ?? request.request_type}
+                  </span>
+                  <span className="admin-enquiry-product">
+                    {request.brand_name} · {request.category_name}
+                  </span>
+                  <div className="admin-enquiry-contact">
+                    <a href={`tel:${request.phone}`}>{request.phone}</a>
+                    {request.email && (
+                      <a href={`mailto:${request.email}`}>{request.email}</a>
                     )}
                   </div>
                 </li>

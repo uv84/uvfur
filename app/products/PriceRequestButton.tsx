@@ -9,6 +9,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import { createPortal } from "react-dom";
+import { APPLIANCE_BRANDS } from "@/lib/brands";
 import { createPriceRequest, type PriceRequestState } from "./actions";
 
 const initialState: PriceRequestState = {};
@@ -201,13 +202,14 @@ function PriceRequestDialogContent({
               {isCategoryRequest && (
                 <label>
                   Brand name
-                  <input
-                    autoComplete="organization"
-                    maxLength={80}
-                    name="brandName"
-                    placeholder="e.g. Bosch"
-                    required
-                  />
+                  <select autoComplete="organization" name="brandName" required>
+                    <option value="">Select a brand</option>
+                    {APPLIANCE_BRANDS.map((brand) => (
+                      <option key={brand.name} value={brand.name}>
+                        {brand.name}
+                      </option>
+                    ))}
+                  </select>
                 </label>
               )}
               {isCategoryRequest && (

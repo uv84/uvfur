@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import {
   getCatalogData,
@@ -7,26 +6,13 @@ import {
   getKitchenGalleryImages,
   getTestimonials,
 } from "@/lib/catalog";
-import { BrandLogo } from "./BrandLogo";
+import { BrandShowcase } from "./BrandShowcase";
 import { HeroCarousel } from "./HeroCarousel";
 import { HomeCategoryBrowser } from "./HomeCategoryBrowser";
 import { SiteFooter } from "./SiteFooter";
-
-const applianceBrands = [
-  { name: "LG", logo: "/brands/lg.png" },
-  { name: "Samsung", logo: "/brands/samsung.png" },
-  { name: "IFB", logo: "/brands/ifb.png" },
-  { name: "Miele", logo: "/brands/miele.png" },
-  { name: "SMEG", logo: "/brands/smeg.png" },
-  { name: "Elica", logo: "/brands/elica.svg" },
-  { name: "Whirlpool", logo: "/brands/whirlpool.png" },
-  { name: "Siemens", logo: "/brands/siemens.png" },
-  { name: "Bosch", logo: "/brands/bosch.png" },
-  { name: "KAFF", logo: "/brands/kaff.png" },
-  { name: "Faber", logo: "/brands/faber.png" },
-  { name: "Gaggenau", logo: "/brands/gaggenau.png" },
-  { name: "NEFF", logo: "/brands/neff.png" },
-];
+import { SiteHeader } from "./SiteHeader";
+import { SupportRequestButton } from "./SupportRequestButton";
+import { HOME_CATEGORY_TILES } from "@/lib/home-categories";
 
 const dummyDesignImages = [
   { id: "design-dummy-1", image_url: "/design-gallery/design-1.jpg", alt_text: "Design your home preview" },
@@ -37,12 +23,9 @@ const dummyDesignImages = [
   { id: "design-dummy-6", image_url: "/design-gallery/design-6.jpg", alt_text: "Design your home preview" },
 ];
 
-const applianceBrandRows = [
-  applianceBrands.slice(0, 7),
-  applianceBrands.slice(7),
-];
-
 export default function Home() {
+  const catalogData = getCatalogData();
+
   return (
     <main>
       <div className="announcement">
@@ -50,32 +33,7 @@ export default function Home() {
         <a href="#products">Discover our collection <span aria-hidden="true">↗</span></a>
       </div>
 
-      <header className="site-header">
-        <Link className="brand" href="/" aria-label="Beingstones home">
-          <BrandLogo priority />
-        </Link>
-
-        <nav className="main-nav" aria-label="Main navigation">
-          <Link href="/products">Products</Link>
-          <a href="#categories">Categories</a>
-          <a href="#inspiration">Our promise</a>
-          <a href="/contact-us">Contact</a>
-        </nav>
-
-        <div className="header-actions">
-          
-          <a className="header-cta" href="/contact-us">Talk to us <span aria-hidden="true">↗</span></a>
-          <details className="mobile-menu">
-            <summary aria-label="Open navigation menu"><span></span><span></span></summary>
-            <nav aria-label="Mobile navigation">
-              <Link href="/products">Products</Link>
-              <a href="#categories">Categories</a>
-              <a href="#inspiration">Our promise</a>
-              <a href="/contact-us">Contact</a>
-            </nav>
-          </details>
-        </div>
-      </header>
+      <SiteHeader />
 
       <section className="hero">
         <HeroCarousel />
@@ -99,36 +57,7 @@ export default function Home() {
         <div className="hero-index"><span>01</span><i></i><span>03</span></div>
       </section>
 
-      <section className="brand-showcase" aria-label="Brands we carry">
-        <div className="brand-showcase-inner">
-          {applianceBrandRows.map((brands, rowIndex) => (
-            <div className="brand-logo-marquee" key={rowIndex}>
-              <div className={`brand-logo-track brand-logo-track-${rowIndex + 1}`}>
-                {[0, 1].map((copyIndex) => (
-                  <ul
-                    aria-hidden={copyIndex === 1}
-                    className={`brand-logo-set brand-logo-set-${rowIndex + 1}`}
-                    key={copyIndex}
-                  >
-                    {brands.map((brand) => (
-                      <li key={`${copyIndex}-${brand.name}`}>
-                        <Image
-                          alt={copyIndex === 0 ? `${brand.name} logo` : ""}
-                          className="brand-logo-image"
-                          height={48}
-                          src={brand.logo}
-                          unoptimized
-                          width={120}
-                        />
-                      </li>
-                    ))}
-                  </ul>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
+      <BrandShowcase />
 
       <Suspense
         fallback={
@@ -140,7 +69,7 @@ export default function Home() {
           </>
         }
       >
-        <HomeCatalogSection />
+        <HomeCatalogSection catalogData={catalogData} />
       </Suspense>
 
       <HomeSupportSection />
@@ -166,7 +95,7 @@ export default function Home() {
                 </span>
                 <span className="benefit-label">Flexible payments</span>
               </div>
-              <h3>No Cost EMI*</h3>
+              <h3>Commercial contracts</h3>
               <p className="benefit-subtitle">On select products</p>
               <p>Commercial contracts available. Ask our team about eligible products and terms.</p>
             </article>
@@ -197,7 +126,7 @@ export default function Home() {
                 </span>
                 <span className="benefit-label">From our home to yours</span>
               </div>
-              <h3>Free shipping</h3>
+              <h3>Life time repair support</h3>
               <p className="benefit-subtitle">Lifetime repair support</p>
               <p>Enjoy delivery and ongoing repair support from the Beingstones team.</p>
             </article>
@@ -248,38 +177,58 @@ export default function Home() {
 }
 
 function HomeSupportSection() {
+  const rawWhatsAppNumber =
+    process.env.WHATSAPP_BUSINESS_NUMBER?.trim() ?? "";
+  const configuredWhatsAppNumber =
+    rawWhatsAppNumber.replace(/\D/g, "");
+  const hasValidWhatsAppNumber =
+    /^\+?[1-9][\d\s().-]*$/.test(rawWhatsAppNumber) &&
+    configuredWhatsAppNumber.length >= 8 &&
+    configuredWhatsAppNumber.length <= 15;
+  const whatsappHref =
+    hasValidWhatsAppNumber
+      ? `https://wa.me/${configuredWhatsAppNumber}?text=${encodeURIComponent("Hello, I need help with an appliance.")}`
+      : "/contact-us";
   const supportItems = [
     {
       title: "Purchased registration",
       description: "Register your purchased appliance for warranty and support.",
       icon: "registration",
+      requestType: "purchased_registration",
     },
     {
       title: "Commercial appliances support",
       description: "Find trusted troubleshooting and support for commercial appliances.",
       icon: "support",
+      requestType: "commercial_appliance_support",
     },
     {
       title: "Repair request",
       description: "Request a repair service and arrange support conveniently online.",
       icon: "repair",
+      requestType: "repair_request",
     },
     {
       title: "Repair call rates",
       description: "Connect with our service team and discuss repair call rates.",
       icon: "call",
+      requestType: "repair_request",
+      showRepairRates: true,
+      requestTitle: "Repair request",
     },
     {
       title: "WhatsApp",
       description: "Chat with our support team on WhatsApp for quick help.",
       icon: "whatsapp",
+      href: whatsappHref,
     },
     {
       title: "Email us",
       description: "Send us an email and our team will get back to you.",
       icon: "email",
+      href: "mailto:dummy@example.com?subject=Support%20request",
     },
-  ];
+  ] as const;
 
   return (
     <section className="support-section" aria-labelledby="support-heading">
@@ -292,18 +241,45 @@ function HomeSupportSection() {
           <span className="support-kicker">Support, all the way</span>
         </div>
         <div className="support-grid">
-          {supportItems.map((item) => (
-            <Link className="support-card" href="/contact-us" key={item.title}>
-              <span className={`support-icon support-icon-${item.icon}`} aria-hidden="true">
-                <SupportIcon type={item.icon} />
-              </span>
-              <span className="support-card-copy">
-                <strong>{item.title}</strong>
-                <span>{item.description}</span>
-              </span>
-              <span className="support-card-arrow" aria-hidden="true">→</span>
-            </Link>
-          ))}
+          {supportItems.map((item) => {
+            const content = (
+              <>
+                <span className={`support-icon support-icon-${item.icon}`} aria-hidden="true">
+                  <SupportIcon type={item.icon} />
+                </span>
+                <span className="support-card-copy">
+                  <strong>{item.title}</strong>
+                  <span>{item.description}</span>
+                </span>
+                <span className="support-card-arrow" aria-hidden="true">→</span>
+              </>
+            );
+
+            if ("requestType" in item) {
+              return (
+                <SupportRequestButton
+                  categories={HOME_CATEGORY_TILES}
+                  className="support-card support-card-button"
+                  key={item.title}
+                  requestTitle={"requestTitle" in item ? item.requestTitle : item.title}
+                  requestType={item.requestType}
+                  showRepairRates={"showRepairRates" in item && item.showRepairRates}
+                >
+                  {content}
+                </SupportRequestButton>
+              );
+            }
+
+            if ("href" in item) {
+              return (
+                <a className="support-card" href={item.href} key={item.title}>
+                  {content}
+                </a>
+              );
+            }
+
+            return null;
+          })}
         </div>
       </div>
     </section>
@@ -363,8 +339,12 @@ function SupportIcon({ type }: { type: string }) {
   );
 }
 
-async function HomeCatalogSection() {
-  const { categories } = await getCatalogData();
+async function HomeCatalogSection({
+  catalogData,
+}: {
+  catalogData: ReturnType<typeof getCatalogData>;
+}) {
+  const { categories } = await catalogData;
   const topLevelCategories = categories.filter((category) => !category.parent_id);
   const products = topLevelCategories.slice(0, 4);
 
@@ -449,6 +429,7 @@ async function KitchenGallerySection() {
       images={images}
       subtitle="Beautiful spaces, designed around your lifestyle."
       title="Kitchen with us"
+      titleEmphasis="us"
     />
   );
 }
@@ -463,6 +444,7 @@ async function HomeDesignGallerySection() {
       images={images}
       subtitle="Thoughtful details, created for the way you live."
       title="Design your home"
+      titleEmphasis="home"
     />
   );
 }
@@ -472,16 +454,21 @@ function HomeGallerySection({
   images,
   subtitle,
   title,
+  titleEmphasis,
 }: {
   emptyMessage: string;
   images: { id: string; image_url: string; alt_text: string }[];
   subtitle?: string;
   title: string;
+  titleEmphasis: string;
 }) {
   return (
     <section className="kitchen-gallery-section" aria-label={title}>
       <div className="kitchen-gallery-inner">
-        <h2>{title}</h2>
+        <h2>
+          {title.slice(0, title.length - titleEmphasis.length).trimEnd()}{" "}
+          <em>{titleEmphasis}</em>
+        </h2>
         {subtitle && <p className="kitchen-gallery-subtitle">{subtitle}</p>}
         {images.length > 0 ? (
           <div className="kitchen-gallery-grid">

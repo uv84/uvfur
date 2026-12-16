@@ -1521,8 +1521,8 @@
 }
 
 .admin-page {
-  background: #ffffff;
-  color: #292929;
+  background: var(--paper);
+  color: var(--ink);
 }
 
 .admin-header,
@@ -1533,8 +1533,8 @@
 .admin-status-chip,
 .admin-visible-status i,
 .admin-field-grid select:disabled {
-  background: #fefae0;
-  color: #292929;
+  background: var(--accent);
+  color: var(--ink);
 }
 
 .admin-panel,
@@ -1544,23 +1544,23 @@
 .admin-form select,
 .admin-image-controls input[type="url"],
 .admin-media-panel .admin-image-preview {
-  background: #ffffff;
+  background: var(--surface);
 }
 
 .admin-publish-button,
 .admin-panel-heading button.is-active,
 .admin-form-actions button,
 .admin-manage-actions button {
-  background: #fefae0;
-  color: #292929;
+  background: var(--ink);
+  color: var(--surface);
 }
 
 .admin-publish-button:hover,
 .admin-panel-heading button.is-active:hover,
 .admin-form-actions button:hover,
 .admin-manage-actions button:hover:not(:disabled) {
-  background: #f3edc9;
-  color: #292929;
+  background: #45423c;
+  color: var(--surface);
 }
 
 .admin-header,
@@ -1568,5 +1568,49 @@
 .admin-stats,
 .admin-product-list li,
 .admin-manage-actions button {
-  border-color: #e8e4cf;
+  border-color: var(--line);
+}
+
+.admin-auth-panel,
+.admin-dashboard-welcome,
+.admin-metric-card {
+  border-color: var(--line);
+  background: var(--surface);
+}
+
+.admin-auth-panel code,
+.admin-metric-icon {
+  background: var(--accent);
+  color: var(--muted);
+}
+
+.admin-auth-panel .admin-form button,
+.admin-retry {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--surface);
+}
+
+.admin-auth-panel .admin-form button:hover:not(:disabled),
+.admin-retry:hover {
+  background: #45423c;
+  color: var(--surface);
+}
+
+.admin-dashboard-welcome h2,
+.admin-metric-card strong,
+.admin-category-stats strong {
+  color: var(--ink);
+}
+
+.admin-dashboard-welcome p:last-child,
+.admin-metric-card p,
+.admin-metric-card > span:last-child,
+.admin-dashboard-panel .admin-panel-heading p,
+.admin-list-count {
+  color: var(--muted);
+}
+
+.admin-category-stats li {
+  border-color: var(--line);
 }
