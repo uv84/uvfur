@@ -2870,3 +2870,11 @@ body,
     animation: none;
   }
 }
+
+.category-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center; /* centers image + label vertically */
+  gap: 12px;
+}

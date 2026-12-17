@@ -11,15 +11,14 @@ const mobileCategoryPositions: Partial<
 > = {
   "Air purifiers": "calc(1% - 2cqw) 0%",
   "Laundry care": "calc(99% - 0cqw) 0%",
-  "Vacuum cleaners": "calc(0% - 2cqw) 100%",
-  "Washing machines": "calc(14.285714% - 6cqw) 100%",
-  Hobs: "calc(28.571429% - 2cqw) 100%",
-  "Air conditioners": "calc(42.857143% - 5cqw) 100%",
-  "Coffee machines": "calc(55.142857% - 10cqw) 100%",
-  Dryers: "calc(71.428571% - 2cqw) 100%",
-  "Kitchen care": "calc(100% + 2cqw) 100%",
+  "Vacuum cleaners": "calc(0% - 4cqw) calc(100% + 6cqw)",
+  "Washing machines": "calc(14.285714% - 4cqw) calc(100% + 6cqw)",
+  Hobs: "calc(28.571429% - 3cqw) calc(100% + 3cqw)",
+  "Air conditioners": "calc(42.857143% - 5cqw) calc(100% + 3cqw)",
+  "Coffee machines": "calc(55.142857% - 10cqw) calc(100% + 3cqw)",
+  Dryers: "calc(71.428571% - 2cqw) calc(100% + 3cqw)",
+  "Kitchen care": "calc(100% + 2cqw) calc(100% + 3cqw)",
 };
-
 export function HomeCategoryBrowser({ categories }: { categories: Category[] }) {
   const [requestCategory, setRequestCategory] = useState<Category | null>(null);
   const [requestCategoryName, setRequestCategoryName] = useState<string | null>(null);
