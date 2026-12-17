@@ -6,6 +6,20 @@ import type { Category } from "@/lib/catalog";
 import { HOME_CATEGORY_TILES } from "@/lib/home-categories";
 import { PriceRequestDialog } from "./products/PriceRequestButton";
 
+const mobileCategoryPositions: Partial<
+  Record<(typeof HOME_CATEGORY_TILES)[number]["label"], string>
+> = {
+  "Air purifiers": "calc(1% - 2cqw) 0%",
+  "Laundry care": "calc(99% - 0cqw) 0%",
+  "Vacuum cleaners": "calc(0% - 2cqw) 100%",
+  "Washing machines": "calc(14.285714% - 6cqw) 100%",
+  Hobs: "calc(28.571429% - 2cqw) 100%",
+  "Air conditioners": "calc(42.857143% - 5cqw) 100%",
+  "Coffee machines": "calc(55.142857% - 10cqw) 100%",
+  Dryers: "calc(71.428571% - 2cqw) 100%",
+  "Kitchen care": "calc(100% + 2cqw) 100%",
+};
+
 export function HomeCategoryBrowser({ categories }: { categories: Category[] }) {
   const [requestCategory, setRequestCategory] = useState<Category | null>(null);
   const [requestCategoryName, setRequestCategoryName] = useState<string | null>(null);
@@ -83,7 +97,9 @@ export function HomeCategoryBrowser({ categories }: { categories: Category[] }) 
                 )
               }
               style={{
-                backgroundPosition: `${(category.column / 7) * 100}% ${category.row * 100}%`,
+                backgroundPosition:
+                  mobileCategoryPositions[category.label] ??
+                  `${(category.column / 7) * 100}% ${category.row * 100}%`,
               }}
               type="button"
             />
