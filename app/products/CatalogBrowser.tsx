@@ -31,6 +31,7 @@ export function CatalogBrowser({
   const router = useRouter();
   const [selectedCategoryId, setSelectedCategoryId] =
     useState<string | null>(initialCategoryId);
+  const [mobileCategoriesOpen, setMobileCategoriesOpen] = useState(false);
   const [expandedCategoryIds, setExpandedCategoryIds] = useState<Set<string>>(() => {
     const selectedCategory = categories.find(
       (category) => category.id === initialCategoryId,
@@ -54,8 +55,16 @@ export function CatalogBrowser({
 
   function selectCategory(category: Category) {
     setSelectedCategoryId(category.id);
+    setMobileCategoriesOpen(false);
     if (categories.some((item) => item.parent_id === category.id)) {
       setExpandedCategoryIds((current) => new Set(current).add(category.id));
+    }
+    if (window.matchMedia("(max-width: 700px)").matches) {
+      requestAnimationFrame(() => {
+        document
+          .querySelector(".catalog-main")
+          ?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
     }
   }
 
@@ -74,12 +83,30 @@ export function CatalogBrowser({
   function showAllProducts() {
     setSelectedCategoryId(null);
     setExpandedCategoryIds(new Set());
+    setMobileCategoriesOpen(false);
     router.replace("/products");
   }
 
   return (
     <>
-      <aside className="catalog-sidebar">
+      <button
+        aria-controls="mobile-category-menu"
+        aria-expanded={mobileCategoriesOpen}
+        className="mobile-category-toggle"
+        onClick={() => setMobileCategoriesOpen((open) => !open)}
+        type="button"
+      >
+        <span aria-hidden="true" className="mobile-category-toggle-icon">
+          <i />
+          <i />
+          <i />
+        </span>
+        Categories
+      </button>
+      <aside
+        className={`catalog-sidebar${mobileCategoriesOpen ? " is-mobile-open" : ""}`}
+        id="mobile-category-menu"
+      >
         <CategoryDrawer
           categories={categories}
           expandedCategoryIds={expandedCategoryIds}
